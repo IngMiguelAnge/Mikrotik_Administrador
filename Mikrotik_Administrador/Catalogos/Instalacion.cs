@@ -140,7 +140,7 @@ namespace Mikrotik_Administrador.Catalogos
                 Longitud = txtLongitud.Text.Trim(),
                 Total = NUDTotal.Value,
                 Nota = txtNota.Text.Trim(),
-                Folio = string.Empty,
+                Folio = 0,
             };
             AppRepository ap = new AppRepository();
             var r = ap.SaveInstalacion(Ins).Result; //Esta vez se obtiene el folio y no el id

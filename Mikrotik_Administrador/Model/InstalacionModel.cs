@@ -7,7 +7,7 @@ namespace Mikrotik_Administrador.Items
         public int Id { get; set; }
         public int IdUsuarioM { get; set; }
         public int IdUsuario { get; set; }
-        public string Folio {  get; set; }
+        public int Folio {  get; set; }
         public DateTime Fecha_Instalacion {  get; set; }
         public string Modalidad {  get; set; }
         public string RB {  get; set; }

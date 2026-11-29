@@ -399,10 +399,10 @@ namespace Mikrotik_Administrador.Catalogos
 
                 if (openFileDialog.ShowDialog() == DialogResult.OK)
                 {
+                    RBMensualidades.Checked = true;
                     // Llamar al método para leer e mostrar en el DataGridView
                     await CargarDatosExcelAsync(openFileDialog.FileName);
-                    btnConfirmar.Visible = true;
-                    RBMensualidades.Checked = true;
+                    btnConfirmar.Visible = true;                   
                 }
             }
 
@@ -655,7 +655,7 @@ namespace Mikrotik_Administrador.Catalogos
                                 Id = IdInstalacion,
                                 IdUsuarioM = IdUsuarioM,
                                 IdUsuario = row.Cell(24).GetValue<int>(),
-                                Folio = "F" + IdInstalacion.ToString(),
+                                Folio =  IdInstalacion,
                                 Fecha_Instalacion = Instalacion,
                                 Nota = row.Cell(27).GetValue<string>(),
                                 Modalidad = row.Cell(28).GetValue<string>().ToUpper(),
@@ -1387,7 +1387,7 @@ namespace Mikrotik_Administrador.Catalogos
 
                                 MensualidadModel Men = new MensualidadModel()
                                 {
-                                    Id = buscarMensualidad.Id,
+                                    Id = buscarMensualidad == null ? 0: buscarMensualidad.Id,
                                     Pagado = false,
                                     IdUsuarioM = item.IdUsuarioM,
                                     DiaCorte = item.DiaCorte,
@@ -1406,7 +1406,7 @@ namespace Mikrotik_Administrador.Catalogos
                                     var buscarHistPago = Hist.Where(x => x.FechaRecibido == Historial.FechaRecibido).FirstOrDefault();
                                     HistorialPagosModel HistP = new HistorialPagosModel()
                                     {
-                                        Id = buscarHistPago.Id,
+                                        Id = buscarHistPago == null ? 0: buscarHistPago.Id,
                                         FechaRecibido = Historial.FechaRecibido,
                                         Cantidad = Historial.Cantidad,
                                         Comentario = Historial.Comentario,
@@ -1436,10 +1436,10 @@ namespace Mikrotik_Administrador.Catalogos
                                 var ExistInstalacion = buscarinstalacion.Where(x => x.Fecha_Instalacion == Instalacion.Fecha_Instalacion).FirstOrDefault();
                                 InstalacionModel Inst = new InstalacionModel()
                                 {
-                                    Id = ExistInstalacion.Id,
+                                    Id = ExistInstalacion == null ? 0: ExistInstalacion.Id,
                                     IdUsuarioM = item.IdUsuarioM,
                                     IdUsuario = Instalacion.IdUsuario,
-                                    Folio = string.Empty, 
+                                    Folio = 0, 
                                     Fecha_Instalacion = Instalacion.Fecha_Instalacion,
                                     Modalidad = Instalacion.Modalidad,
                                     RB = Instalacion.RB,
@@ -1521,6 +1521,7 @@ namespace Mikrotik_Administrador.Catalogos
             RBMikrotiks.Checked = true;
             cbTodos.Visible = true;
             CBTodosMikrotiks.Visible = true;
+            DGVClientes.Columns.Clear();
         }
 
         private void RBMensualidades_CheckedChanged(object sender, EventArgs e)
@@ -1531,6 +1532,7 @@ namespace Mikrotik_Administrador.Catalogos
             RBMensualidades.Checked = true;
             cbTodos.Visible = false;
             CBTodosMikrotiks.Visible = false;
+            DGVClientes.Columns.Clear();
         }
 
     }

@@ -721,7 +721,7 @@ namespace Mikrotik_Administrador.Data
                 Id = (int)reader["Id"],
                 IdUsuarioM = (int)reader["IdUsuarioM"],
                 IdUsuario = (int)reader["IdUsuario"],
-                Folio = (string)reader["Folio"],
+                Folio = (int)reader["Folio"],
                 Fecha_Instalacion = (DateTime)reader["Fecha_Instalacion"],
                 Modalidad = (string)reader["Modalidad"],
                 RB = (string)reader["RB"],
