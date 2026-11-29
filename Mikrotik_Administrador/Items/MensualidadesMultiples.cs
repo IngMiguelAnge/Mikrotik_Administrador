@@ -9,6 +9,8 @@ using Mikrotik_Administrador.Settings;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
+using System.Data.Entity.Migrations.Model;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -21,13 +23,11 @@ namespace Mikrotik_Administrador.Catalogos
         public int IdResponsable { get; set; }
         private List<ListInstalacionesModel> ListInstalaciones = new List<ListInstalacionesModel>();
         private List<InstalacionModel> ListInstalacion = new List<InstalacionModel>();
-        private List<TiempoCambioModel> ListCambios = new List<TiempoCambioModel>();
         private List<MensualidadModel> ListMensualidades = new List<MensualidadModel>();
         private List<HistorialPagosModel> ListHistorialPagos = new List<HistorialPagosModel>();
         private List<UsuariosandPlanesModel> ListClientes = new List<UsuariosandPlanesModel>();
         private List<ListMensualidadesModel> ListM = new List<ListMensualidadesModel>();
         private List<ListHistorialPagosModel> ListPagos = new List<ListHistorialPagosModel>();
-        private List<ListDetallesMensualidadModel> ListDestalles = new List<ListDetallesMensualidadModel>();
         private int Opcion = 0;
         private int IdUsuarioMRevision = 0;
 
@@ -64,7 +64,7 @@ namespace Mikrotik_Administrador.Catalogos
             }
             btnConfirmar.Visible = false;
             btnAtras.Visible = false;
-            if(RBMikrotiks.Checked)
+            if (RBMikrotiks.Checked)
             {
                 if (CBMikrotiks.SelectedValue.ToString() == "0" && CBTodosMikrotiks.Checked == false)
                 {
@@ -73,9 +73,9 @@ namespace Mikrotik_Administrador.Catalogos
                 }
                 CargarClientes();
             }
-          
-            if(RBMensualidades.Checked)
-            CargarTablaClientes();
+
+            if (RBMensualidades.Checked)
+                CargarTablaClientes();
         }
         public async void CargarClientes()
         {
@@ -136,7 +136,7 @@ namespace Mikrotik_Administrador.Catalogos
                 DataPropertyName = "IdCliente",
                 ReadOnly = true,
                 Visible = false,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -145,7 +145,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Cliente",
                 DataPropertyName = "Cliente",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -155,7 +155,7 @@ namespace Mikrotik_Administrador.Catalogos
                 DataPropertyName = "IdUsuarioM",
                 ReadOnly = true,
                 Visible = false,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -164,7 +164,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Servicio",
                 DataPropertyName = "Usuario",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -182,7 +182,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Mikrotik",
                 DataPropertyName = "Mikrotik",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -198,7 +198,7 @@ namespace Mikrotik_Administrador.Catalogos
             {
                 Name = "chkSeleccionar",
                 HeaderText = "Descargar",
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 FlatStyle = FlatStyle.Flat,
                 TrueValue = true,
                 FalseValue = false,
@@ -257,23 +257,23 @@ namespace Mikrotik_Administrador.Catalogos
                             var wsCambios = workbook.Worksheets.Add("Mensualidades");
 
                             // Encabezados
-                            wsCambios.Cell(1, 1).Value = "IdCliente";                  
+                            wsCambios.Cell(1, 1).Value = "IdCliente";
                             wsCambios.Cell(1, 2).Value = "Cliente";
-                            wsCambios.Cell(1, 3).Value = "IdServicio";                  
+                            wsCambios.Cell(1, 3).Value = "IdServicio";
                             wsCambios.Cell(1, 4).Value = "Servicio";
-                            wsCambios.Cell(1, 5).Value = "Mikrotik";    
-                            wsCambios.Cell(1, 6).Value = "Año";            
-                            wsCambios.Cell(1, 7).Value = "ENERO";   
-                            wsCambios.Cell(1, 8).Value = "FEBRERO"; 
-                            wsCambios.Cell(1, 9).Value = "MARZO";   
-                            wsCambios.Cell(1, 10).Value = "ABRIL";   
-                            wsCambios.Cell(1, 11).Value = "MAYO";   
-                            wsCambios.Cell(1, 12).Value = "JUNIO";  
-                            wsCambios.Cell(1, 13).Value = "JULIO";      
-                            wsCambios.Cell(1, 14).Value = "AGOSTO";    
-                            wsCambios.Cell(1, 15).Value = "SEPTIEMBRE"; 
-                            wsCambios.Cell(1, 16).Value = "OCTUBRE"; 
-                            wsCambios.Cell(1, 17).Value = "NOVIEMBRE"; 
+                            wsCambios.Cell(1, 5).Value = "Mikrotik";
+                            wsCambios.Cell(1, 6).Value = "Año";
+                            wsCambios.Cell(1, 7).Value = "ENERO";
+                            wsCambios.Cell(1, 8).Value = "FEBRERO";
+                            wsCambios.Cell(1, 9).Value = "MARZO";
+                            wsCambios.Cell(1, 10).Value = "ABRIL";
+                            wsCambios.Cell(1, 11).Value = "MAYO";
+                            wsCambios.Cell(1, 12).Value = "JUNIO";
+                            wsCambios.Cell(1, 13).Value = "JULIO";
+                            wsCambios.Cell(1, 14).Value = "AGOSTO";
+                            wsCambios.Cell(1, 15).Value = "SEPTIEMBRE";
+                            wsCambios.Cell(1, 16).Value = "OCTUBRE";
+                            wsCambios.Cell(1, 17).Value = "NOVIEMBRE";
                             wsCambios.Cell(1, 18).Value = "DICIEMBRE";
                             wsCambios.Cell(1, 19).Value = "Día de pago";
                             wsCambios.Cell(1, 20).Value = "Plan Actual";
@@ -402,6 +402,7 @@ namespace Mikrotik_Administrador.Catalogos
                     // Llamar al método para leer e mostrar en el DataGridView
                     await CargarDatosExcelAsync(openFileDialog.FileName);
                     btnConfirmar.Visible = true;
+                    RBMensualidades.Checked = true;
                 }
             }
 
@@ -520,7 +521,7 @@ namespace Mikrotik_Administrador.Catalogos
                             var DatosUsuarioM = obj.GetUsuariosMikrotiksById(IdUsuarioM).Result;
                             var DatosPlan = obj.GetPlanById(DatosUsuarioM.IdPlanOriginal).Result;
                             //var DatosResponsable = obj.GetUsuariosbyId(IdResponsable).Result;
-                        
+
                             int Correr = 7;
                             int Anio = Convert.ToInt32(row.Cell(6).GetValue<int>());
                             int DiaCorte = Convert.ToInt32(row.Cell(19).GetValue<int>());
@@ -570,7 +571,10 @@ namespace Mikrotik_Administrador.Catalogos
                                     DateTime fechaInicio = (Instalacion.Year == Anio && Instalacion.Month == i)
                                     ? Instalacion
                                     : ObtenerFechaCorteMes(Anio, i, DiaCorte);
-                                    DateTime fechaLimite = fechaInicio.AddMonths(1);
+                                    DateTime fechaLimite =
+                                    fechaInicio == Instalacion ?
+                                    ObtenerFechaCorteMes(Anio, i, DiaCorte).AddMonths(1) :
+                                    fechaInicio.AddMonths(1);
 
                                     if (esMesDeSuspension)
                                     {
@@ -580,7 +584,7 @@ namespace Mikrotik_Administrador.Catalogos
                                     {
                                         fechaLimite = fechaSusp.Value;
                                     }
-                                    if(ListMensualidades.Where(c => c.IdUsuarioM == IdUsuarioM
+                                    if (ListMensualidades.Where(c => c.IdUsuarioM == IdUsuarioM
                                     && c.FechaInicio == fechaInicio).Count() > 0)
                                     {
                                         continue;
@@ -601,7 +605,7 @@ namespace Mikrotik_Administrador.Catalogos
                                     {
                                         Id = IdMensualidad,
                                         FechaRecibido = ObtenerFechaCorteMes(Anio, i, DiaCorte),
-                                        Cantidad = Pago <= DatosPlan.Precio ? Pago:DatosPlan.Precio,
+                                        Cantidad = Pago <= DatosPlan.Precio ? Pago : DatosPlan.Precio,
                                         Comentario = row.Cell(Correr).GetComment().Text,
                                         IdBanco = 1,
                                         Banco = "PAGOS EFECTIVO",
@@ -638,7 +642,7 @@ namespace Mikrotik_Administrador.Catalogos
                             {
                                 Id = IdInstalacion,
                                 IdUsuarioM = IdUsuarioM,
-                                Folio = "F"+ IdInstalacion.ToString(),
+                                Folio = "F" + IdInstalacion.ToString(),
                                 Fecha_Instalacion = Instalacion,
                                 Modalidad = row.Cell(28).GetValue<string>().ToUpper(),
                                 Latitud = row.Cell(41).GetValue<string>(),
@@ -671,7 +675,7 @@ namespace Mikrotik_Administrador.Catalogos
                                 Longitud = row.Cell(42).GetValue<string>(),
                                 Total = row.Cell(43).GetValue<decimal>(),
                             };
-                            ListInstalacion.Add(Inst);                     
+                            ListInstalacion.Add(Inst);
                         }
                     }
                 });
@@ -707,110 +711,6 @@ namespace Mikrotik_Administrador.Catalogos
             int diaAjustado = Math.Min(Math.Max(diaCorte, 1), ultimoDiaDelMes);
             return new DateTime(anio, mes, diaAjustado);
         }
-        // Función auxiliar para calcular el costo por tramos exactos dentro de un período de mensualidad
-        private async Task<decimal> CalcularCostoMensualidadPorTramosAsync(int idServicio, DateTime inicioPeriodo, DateTime finPeriodo, decimal precioBaseInicial, List<TiempoCambioModel> cambios, AppRepository obj)
-        {
-            decimal costoTotal = 0;
-            DateTime cursor = inicioPeriodo;
-
-            // Filtrar cambios aplicables que se cruzan con este periodo
-            var cambiosEnPeriodo = cambios
-                .Where(x => x.IdUsuarioM == idServicio && x.FechaFin >= inicioPeriodo && x.FechaInicio < finPeriodo)
-                .OrderBy(x => x.FechaInicio)
-                .ToList();
-
-            // Si NO hay cambios en todo el periodo, es una mensualidad completa de un mes comercial (30 días equivalentes)
-            if (cambiosEnPeriodo.Count == 0)
-            {
-                return RedondearMontoFinanciero(precioBaseInicial);
-            }
-
-            foreach (var cambio in cambiosEnPeriodo)
-            {
-                // Días comerciales antes del cambio dentro del periodo
-                if (cursor < cambio.FechaInicio)
-                {
-                    int diasBase = (int)(cambio.FechaInicio - cursor).TotalDays;
-                    costoTotal += diasBase * (precioBaseInicial / 30m);
-                    cursor = cambio.FechaInicio;
-                }
-
-                // Días que dura el cambio con el precio del plan nuevo
-                DateTime inicioCambioEfectivo = cursor > cambio.FechaInicio ? cursor : cambio.FechaInicio;
-                DateTime finCambioEfectivo = finPeriodo < cambio.FechaFin.AddDays(1) ? finPeriodo : cambio.FechaFin.AddDays(1);
-
-                if (inicioCambioEfectivo < finCambioEfectivo)
-                {
-                    int diasCambio = (int)(finCambioEfectivo - inicioCambioEfectivo).TotalDays;
-                    var planNuevo = await obj.GetPlanById(cambio.IdPlan);
-                    decimal precioPlanNuevo = planNuevo != null ? planNuevo.Precio : 0;
-
-                    costoTotal += diasCambio * (precioPlanNuevo / 30m);
-                    cursor = finCambioEfectivo;
-                }
-
-                // Actualizar el precio base posterior con el IdPlan original de este cambio
-                var planOriginalDelCambio = await obj.GetPlanById(cambio.IdPlanOriginal);
-                if (planOriginalDelCambio != null)
-                {
-                    precioBaseInicial = planOriginalDelCambio.Precio;
-                }
-            }
-
-            // Días restantes del período después de todos los cambios
-            if (cursor < finPeriodo)
-            {
-                int diasAcumuladosTramos = (int)(cursor - inicioPeriodo).TotalDays;
-
-                // El mes comercial estricto es de 30 días. Los días restantes completan los 30 días exactos del ciclo comercial.
-                int diasRestantes = 30 - diasAcumuladosTramos;
-
-                if (diasRestantes < 0) diasRestantes = 0;
-
-                // Si el periodo natural real es menor (por configuración o cierre), respetamos el remanente, 
-                // pero evitamos que un mes de 28 o 31 días naturales altere el ciclo comercial estándar de 30 días.
-                int diasNaturalesRestantes = (int)(finPeriodo - cursor).TotalDays;
-
-                // Si estamos completando un ciclo mensual normal, nos atenemos a los días comerciales faltantes para sumar el mes exacto.
-                if (diasAcumuladosTramos == 0 && diasNaturalesRestantes != 30)
-                {
-                    // Si por alguna razón el periodo natural difiere pero no hubo tramos cortados, 
-                    // aseguramos que el mes completo se cobre íntegro (30 días comerciales).
-                    diasRestantes = 30;
-                }
-                else if (diasNaturalesRestantes < diasRestantes && diasAcumuladosTramos > 0)
-                {
-                    diasRestantes = diasNaturalesRestantes;
-                }
-
-                costoTotal += diasRestantes * (precioBaseInicial / 30m);
-            }
-
-            // Aplicar tu función de redondeo financiero al resultado total del periodo
-            return RedondearMontoFinanciero(costoTotal);
-        }
-        // =========================================================================
-        // MÉTODO DE CÁLCULO DE COSTO CON PRORRATEO Y PLAN ORIGINAL
-        // =========================================================================
-
-
-        // =========================================================================
-        // MÉTODO REUTILIZABLE DE REDONDEO FINANCIERO (.00, .50, 1.00)
-        // =========================================================================
-        private decimal RedondearMontoFinanciero(decimal monto)
-        {
-            decimal parteEntera = Math.Floor(monto);
-            decimal parteDecimal = monto - parteEntera;
-
-            if (parteDecimal > 0.00m && parteDecimal < 0.30m)
-                return parteEntera;
-            else if (parteDecimal >= 0.30m && parteDecimal <= 0.50m)
-                return parteEntera + 0.50m;
-            else if (parteDecimal > 0.50m)
-                return parteEntera + 1.00m;
-
-            return parteEntera;
-        }
         public void CargarTablaClientes()
         {
             CrearGridViewClientes();
@@ -825,7 +725,7 @@ namespace Mikrotik_Administrador.Catalogos
                          !string.IsNullOrEmpty(x.Usuario) &&
                          x.Usuario.IndexOf(txtUsuario.Text.Trim(), StringComparison.OrdinalIgnoreCase) >= 0)
                                        ||
-                                      ( cbTodos.Checked == false &&
+                                      (cbTodos.Checked == false &&
                         (!string.IsNullOrWhiteSpace(CBMikrotiks.Text.Trim()) &&
                          !string.IsNullOrEmpty(x.Mikrotik) &&
                          x.Mikrotik.IndexOf(CBMikrotiks.Text.Trim(), StringComparison.OrdinalIgnoreCase) >= 0))
@@ -868,7 +768,7 @@ namespace Mikrotik_Administrador.Catalogos
                 DataPropertyName = "IdCliente",
                 ReadOnly = true,
                 Visible = false,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
 
@@ -878,7 +778,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Cliente",
                 DataPropertyName = "Cliente",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -888,7 +788,7 @@ namespace Mikrotik_Administrador.Catalogos
                 DataPropertyName = "IdUser",
                 ReadOnly = true,
                 Visible = false,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -897,7 +797,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Servicio",
                 DataPropertyName = "Usuario",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -907,7 +807,7 @@ namespace Mikrotik_Administrador.Catalogos
                 DataPropertyName = "IdPlan",
                 ReadOnly = true,
                 Visible = false,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -916,7 +816,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Plan",
                 DataPropertyName = "Plan",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -925,7 +825,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Estatus del servicio",
                 DataPropertyName = "Estatus",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -934,7 +834,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Mikrotik",
                 DataPropertyName = "Mikrotik",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -943,7 +843,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Mensualidad",
                 DataPropertyName = "Mensualidad",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DataGridViewButtonColumn btnMensualidad = new DataGridViewButtonColumn
@@ -952,7 +852,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Acción",
                 Text = "Mensualidad",
                 UseColumnTextForButtonValue = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 FlatStyle = FlatStyle.Flat,
                 DefaultCellStyle = estiloBotones
             };
@@ -982,7 +882,7 @@ namespace Mikrotik_Administrador.Catalogos
                     case "btnModificarInstalacion":
                         var IdIns = Convert.ToInt32(DGVClientes.Rows[e.RowIndex].Cells["Id"].Value);
                         Instalacion Ins = new Instalacion();
-                        Ins.InstalacionporExcel = ListInstalacion.Where(x=> x.Id == IdIns).FirstOrDefault();
+                        Ins.InstalacionporExcel = ListInstalacion.Where(x => x.Id == IdIns).FirstOrDefault();
                         Ins.Id = IdIns;
                         Ins.IdUsuarioM = 0;
                         Ins.IP = string.Empty;
@@ -1064,12 +964,6 @@ namespace Mikrotik_Administrador.Catalogos
             CrearGridViewInstalaciones();
             var listaFinal = ListInstalaciones?.ToList() ?? new List<ListInstalacionesModel>();
             DGVClientes.DataSource = new SortableBindingList<ListInstalacionesModel>(listaFinal);
-        }
-        public void CrearTablaDetalles()
-        {
-            CrearGridViewDetalles();
-            var listaFinal = ListDestalles?.ToList() ?? new List<ListDetallesMensualidadModel>();
-            DGVClientes.DataSource = new SortableBindingList<ListDetallesMensualidadModel>(listaFinal);
         }
         public void CrearTablaHistorial()
         {
@@ -1187,101 +1081,7 @@ namespace Mikrotik_Administrador.Catalogos
             DGVClientes.Columns.Add(btnModificarInstalacion);
             DGVClientes.AllowUserToAddRows = false;
         }
-        public void CrearGridViewDetalles()
-        {
-            DGVClientes.Columns.Clear();
-            DGVClientes.AutoGenerateColumns = false;
-            DGVClientes.EnableHeadersVisualStyles = false;
 
-            // --- ESTILO DE LOS TÍTULOS (HEADERS) CON TU AZUL LOGO ---
-            DGVClientes.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(43, 80, 196);
-            DGVClientes.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.White;
-            DGVClientes.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
-
-            // --- ESTILO GENERAL DE LAS CELDAS DE TEXTO ---
-            DGVClientes.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            DGVClientes.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(194, 196, 205);
-            DGVClientes.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.Black;
-
-            // --- ESTILO EXCLUSIVO PARA LOS BOTONES DENTRO DEL GRID ---
-            System.Windows.Forms.DataGridViewCellStyle estiloBotones = new System.Windows.Forms.DataGridViewCellStyle();
-            estiloBotones.BackColor = System.Drawing.Color.FromArgb(43, 80, 196);
-            estiloBotones.ForeColor = System.Drawing.Color.White;
-            estiloBotones.SelectionBackColor = System.Drawing.Color.FromArgb(20, 34, 110);
-            estiloBotones.SelectionForeColor = System.Drawing.Color.White;
-            estiloBotones.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
-
-            DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Id",
-                HeaderText = "Id",
-                DataPropertyName = "Id",
-                ReadOnly = true,
-                Visible = false,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
-                SortMode = DataGridViewColumnSortMode.Automatic
-            });
-
-            DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "FechaInicio",
-                HeaderText = "Empezó",
-                DataPropertyName = "FechaInicio",
-                ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
-                SortMode = DataGridViewColumnSortMode.Automatic,
-                DefaultCellStyle = new DataGridViewCellStyle { Format = "dd/MM/yyyy" }
-            });
-
-            DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "FechaFin",
-                HeaderText = "Terminó",
-                DataPropertyName = "FechaFin",
-                ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
-                SortMode = DataGridViewColumnSortMode.Automatic,
-                DefaultCellStyle = new DataGridViewCellStyle { Format = "dd/MM/yyyy" }
-            });
-
-            DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Estatus",
-                HeaderText = "Estatus",
-                DataPropertyName = "Estatus",
-                ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
-                SortMode = DataGridViewColumnSortMode.Automatic
-            });
-
-            DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Plan",
-                HeaderText = "Plan",
-                DataPropertyName = "Plan",
-                ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
-                SortMode = DataGridViewColumnSortMode.Automatic,
-            });
-
-            // Formato de Moneda ($MXN)
-            DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Costo",
-                HeaderText = "Costo",
-                DataPropertyName = "Costo",
-                ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
-                SortMode = DataGridViewColumnSortMode.Automatic,
-                DefaultCellStyle = new DataGridViewCellStyle
-                {
-                    Format = "C2",
-                    FormatProvider = new System.Globalization.CultureInfo("es-MX")
-                }
-            });
-
-            DGVClientes.AllowUserToAddRows = false;
-        }
         public void CrearGridViewHistorialPagos()
         {
             DGVClientes.Columns.Clear();
@@ -1311,7 +1111,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "NoTicket",
                 DataPropertyName = "Id",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -1320,7 +1120,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Fecha en que se recibe",
                 DataPropertyName = "FechaRecibido",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic,
                 DefaultCellStyle = { Format = "dd/MM/yyyy hh:mm:ss tt" }
             });
@@ -1330,7 +1130,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Cantidad",
                 DataPropertyName = "Cantidad",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic,
                 DefaultCellStyle = new DataGridViewCellStyle
                 {
@@ -1344,7 +1144,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Estatus",
                 DataPropertyName = "Estatus",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -1353,7 +1153,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Banco",
                 DataPropertyName = "Banco",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -1370,7 +1170,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Responsable",
                 DataPropertyName = "Responsable",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -1414,7 +1214,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Id",
                 DataPropertyName = "Id",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -1423,7 +1223,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Día Corte",
                 DataPropertyName = "DiaCorte",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
 
@@ -1433,9 +1233,9 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Inicia Mes",
                 DataPropertyName = "FechaInicio",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic,
-                 DefaultCellStyle = new DataGridViewCellStyle { Format = "dd/MM/yyyy" }
+                DefaultCellStyle = new DataGridViewCellStyle { Format = "dd/MM/yyyy" }
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
             {
@@ -1443,7 +1243,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Fecha Limite",
                 DataPropertyName = "FechaLimite",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic,
                 DefaultCellStyle = new DataGridViewCellStyle { Format = "dd/MM/yyyy" }
             });
@@ -1453,7 +1253,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Responsable",
                 DataPropertyName = "Responsable",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
@@ -1462,7 +1262,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Mensualidad",
                 DataPropertyName = "Mensualidad",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic,
                 DefaultCellStyle = new DataGridViewCellStyle
                 {
@@ -1476,7 +1276,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Recibido",
                 DataPropertyName = "Recibido",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic,
                 DefaultCellStyle = new DataGridViewCellStyle
                 {
@@ -1490,7 +1290,7 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Faltante",
                 DataPropertyName = "Faltante",
                 ReadOnly = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic,
                 DefaultCellStyle = new DataGridViewCellStyle
                 {
@@ -1504,22 +1304,11 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Acción",
                 Text = "Historial de pagos",
                 UseColumnTextForButtonValue = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 FlatStyle = FlatStyle.Flat,
                 DefaultCellStyle = estiloBotones
             };
             DGVClientes.Columns.Add(btnHistorial);
-            DataGridViewButtonColumn btnVerDetalles = new DataGridViewButtonColumn
-            {
-                Name = "btnVerDetalles",
-                HeaderText = "Acción",
-                Text = "Detalles",
-                UseColumnTextForButtonValue = true,
-                AutoSizeMode =DataGridViewAutoSizeColumnMode.DisplayedCells,
-                FlatStyle = FlatStyle.Flat,
-                DefaultCellStyle = estiloBotones
-            };
-            DGVClientes.Columns.Add(btnVerDetalles);
             DGVClientes.AllowUserToAddRows = false;
         }
 
@@ -1571,10 +1360,7 @@ namespace Mikrotik_Administrador.Catalogos
                     {
                         using (var workbook = new XLWorkbook())
                         {
-                            // ==============================================================
-                            // HOJA 1: CAMBIOS Y SUSPENSIONES
-                            // ==============================================================
-                            var wsCambios = workbook.Worksheets.Add("Cambios");
+                            var wsCambios = workbook.Worksheets.Add("Mensualidades");
 
                             wsCambios.Cell(1, 1).Value = "Descripción";
                             wsCambios.Cell(1, 2).Value = "Resultado";
@@ -1585,216 +1371,97 @@ namespace Mikrotik_Administrador.Catalogos
                             headerCambios.Style.Font.FontColor = XLColor.White;
 
                             int filaCambios = 2;
-                            foreach (var item in ListCambios)
-                            {
-                                ContadorCambios += 1;
-
-                                // 1. Validar existencia del servicio
-                                var existServicio = obj.GetUsuariosMikrotiksById(item.IdUsuarioM).Result;
-                                if (existServicio == null || existServicio.Id == 0)
-                                {
-                                    wsCambios.Cell(filaCambios, 1).Value = "El servicio en cambios con id " + item.IdUsuarioM.ToString() + " no existe en el sistema";
-                                    wsCambios.Cell(filaCambios, 2).Value = "Error";
-                                    filaCambios++;
-                                    continue;
-                                }
-
-                                // 2. Validar plan origen
-                                var existPlanOriginal = obj.GetPlanById(item.IdPlanOriginal).Result;
-                                if (existPlanOriginal == null || existPlanOriginal.Id == 0)
-                                {
-                                    wsCambios.Cell(filaCambios, 1).Value = "El plan origen con id " + item.IdPlanOriginal.ToString() + " no existe en el sistema";
-                                    wsCambios.Cell(filaCambios, 2).Value = "Error";
-                                    filaCambios++;
-                                    continue;
-                                }
-
-                                // 3. Validar plan nuevo (si cambió)
-                                if (item.IdPlanOriginal != item.IdPlan)
-                                {
-                                    var existPlanNuevo = obj.GetPlanById(item.IdPlan).Result;
-                                    if (existPlanNuevo == null || existPlanNuevo.Id == 0)
-                                    {
-                                        wsCambios.Cell(filaCambios, 1).Value = "El plan nuevo con id " + item.IdPlan.ToString() + " no existe en el sistema";
-                                        wsCambios.Cell(filaCambios, 2).Value = "Error";
-                                        filaCambios++;
-                                        continue;
-                                    }
-                                }
-
-                                // 4. Validar Mikrotik origen
-                                var existMikrotikOriginal = obj.GetMikrotikById(item.IdMikrotikOriginal).Result;
-                                if (existMikrotikOriginal == null || existMikrotikOriginal.Id == 0)
-                                {
-                                    wsCambios.Cell(filaCambios, 1).Value = "El mikrotik origen con id " + item.IdMikrotikOriginal.ToString() + " no existe en el sistema";
-                                    wsCambios.Cell(filaCambios, 2).Value = "Error";
-                                    filaCambios++;
-                                    continue;
-                                }
-
-                                // 5. Validar Mikrotik receptor (si cambió)
-                                if (item.IdMikrotikOriginal != item.IdMikrotikReceptor)
-                                {
-                                    var existMikrotikReceptor = obj.GetMikrotikById(item.IdMikrotikReceptor).Result;
-                                    if (existMikrotikReceptor == null || existMikrotikReceptor.Id == 0)
-                                    {
-                                        wsCambios.Cell(filaCambios, 1).Value = "El mikrotik receptor con id " + item.IdMikrotikReceptor.ToString() + " no existe en el sistema";
-                                        wsCambios.Cell(filaCambios, 2).Value = "Error";
-                                        filaCambios++;
-                                        continue;
-                                    }
-                                }
-
-                                // 6. Validar planes anidados
-                                var anidadoNuevo = obj.GetPlanesAnidadosbyParametros(item.IdMikrotikReceptor, item.IdPlan).Result;
-                                if (anidadoNuevo == null || anidadoNuevo.Id == 0)
-                                {
-                                    wsCambios.Cell(filaCambios, 1).Value = "No existe el plan nuevo: " + item.IdPlan.ToString() + " en el mikrotik receptor: " + item.IdMikrotikReceptor.ToString();
-                                    wsCambios.Cell(filaCambios, 2).Value = "Error";
-                                    filaCambios++;
-                                    continue;
-                                }
-
-                                var anidadoOriginal = obj.GetPlanesAnidadosbyParametros(item.IdMikrotikOriginal, item.IdPlanOriginal).Result;
-                                if (anidadoOriginal == null || anidadoOriginal.Id == 0)
-                                {
-                                    wsCambios.Cell(filaCambios, 1).Value = "No existe el plan original: " + item.IdPlanOriginal.ToString() + " en el mikrotik original: " + item.IdMikrotikOriginal.ToString();
-                                    wsCambios.Cell(filaCambios, 2).Value = "Error";
-                                    filaCambios++;
-                                    continue;
-                                }
-
-                                // 7. Verificar si el cambio ya fue registrado (Permite acumular incrementos sin pisar lo anterior)
-                                var exitCambiot = obj.GetTiempoCambio(item.IdUsuarioM, item.FechaInicio, item.FechaFin).Result;
-                                if (exitCambiot == null || exitCambiot.Count() == 0)
-                                {
-                                    ListCambios[ContadorCambios].Id = 0;
-
-                                    var resultcambio = obj.SaveTiempoCambio(ListCambios[ContadorCambios]).Result;
-                                    if (resultcambio)
-                                    {
-                                        wsCambios.Cell(filaCambios, 1).Value = "Se guardó correctamente el cambio en el sistema para el servicio " + item.IdUsuarioM + " con fecha de inicio " + item.FechaInicio.ToString();
-                                        wsCambios.Cell(filaCambios, 2).Value = "Satisfactorio";
-                                    }
-                                    else
-                                    {
-                                        wsCambios.Cell(filaCambios, 1).Value = "Error al guardar el cambio en el sistema para el servicio " + item.IdUsuarioM + " con fecha de inicio " + item.FechaInicio.ToString();
-                                        wsCambios.Cell(filaCambios, 2).Value = "Error";
-                                    }
-                                    filaCambios++;
-                                }
-                                else
-                                {
-                                    wsCambios.Cell(filaCambios, 1).Value = "El servicio " + item.IdUsuarioM + " ya cuenta con " +
-                                        " un cambio de la fecha "+
-                                        item.FechaInicio.ToString() + " hasta la fecha" + item.FechaFin.ToString() +
-                                        " registrado, para ajustar debe de ir a la sección de cambios";
-                                    wsCambios.Cell(filaCambios, 2).Value = "Error";
-                                    filaCambios++;
-                                }
-                            }
-                            wsCambios.Columns().AdjustToContents();
-
-                            // ==============================================================
-                            // HOJA 2: PAGOS Y MENSUALIDADES
-                            // ==============================================================
-                            var wPagos = workbook.Worksheets.Add("Pagos");
-
-                            wPagos.Cell(1, 1).Value = "Descripción";
-                            wPagos.Cell(1, 2).Value = "Resultado";
-
-                            // CORRECCIÓN: Aplicar estilos a la hoja de Pagos y no a la de cambios
-                            var headerPagos = wPagos.Range("A1:B1");
-                            headerPagos.Style.Font.Bold = true;
-                            headerPagos.Style.Fill.BackgroundColor = XLColor.CornflowerBlue;
-                            headerPagos.Style.Font.FontColor = XLColor.White;
-
-                            int ContadorPagos = -1;
-                            int filaPagos = 2;
-                            int ContadorFolios = 0;
-                            int Folio = 0;
-                            DateTime FechaFolio = DateTime.Now;
                             foreach (var item in ListMensualidades)
                             {
-                                ContadorPagos += 1;
+                                ContadorCambios += 1;
                                 var existServicio = obj.GetUsuariosMikrotiksById(item.IdUsuarioM).Result;
                                 if (existServicio == null || existServicio.Id == 0)
                                 {
-                                    wPagos.Cell(filaPagos, 1).Value = "El servicio en pagos con id " + item.IdUsuarioM.ToString() + " no existe en el sistema";
-                                    wPagos.Cell(filaPagos, 2).Value = "Error";
-                                    filaPagos++;
+                                    wsCambios.Cell(filaCambios, 1).Value = "El servicio con id " + item.IdUsuarioM.ToString() + " no existe en el sistema";
+                                    wsCambios.Cell(filaCambios, 2).Value = "Error";
+                                    filaCambios++;
                                     continue;
                                 }
+                                var Mensualidad = obj.GetMensualidadbyIdUsuarioM(item.IdUsuarioM).Result;
+                                var buscarMensualidad = Mensualidad.Where(x => x.FechaInicio == item.FechaInicio).FirstOrDefault();
 
-                                var exitMensualidad = obj.GetMensualidadbyIdUsuarioM(item.IdUsuarioM).Result;
-                                if (exitMensualidad == null || exitMensualidad.Count() == 0)
+                                MensualidadModel Men = new MensualidadModel()
                                 {
-                                    int idMensualidadOriginalLocal = ListMensualidades[ContadorPagos].Id;
-                                    ListMensualidades[ContadorPagos].Id = 0;
-
-                                    var resultMensualidad = obj.SaveMensualidad(ListMensualidades[ContadorPagos]).Result;
-                                    if (resultMensualidad != 0)
+                                    Id = buscarMensualidad.Id,
+                                    Pagado = false,
+                                    IdUsuarioM = item.IdUsuarioM,
+                                    DiaCorte = item.DiaCorte,
+                                    FechaInicio = item.FechaInicio,
+                                    FechaLimite = item.FechaLimite,
+                                    IdUsuario = item.IdUsuario,
+                                    Mensualidad = item.Mensualidad,
+                                    Estatus = true,
+                                };
+                                int r = obj.SaveMensualidad(Men).Result;
+                                if (r > 0)
+                                {
+                                    var Historial = ListHistorialPagos.Where(x => x.IdMensualidad == item.Id).FirstOrDefault();
+                                    var Hist = obj.GetHistorialPagos(r,string.Empty,0,0).Result;
+                                    decimal Sumatotal = Hist.Where(x => x.Estatus == "Activo").Sum(p => p.Cantidad);
+                                    var buscarHistPago = Hist.Where(x => x.FechaRecibido == Historial.FechaRecibido).FirstOrDefault();
+                                    HistorialPagosModel HistP = new HistorialPagosModel()
                                     {
-                                        wPagos.Cell(filaPagos, 1).Value = "Se guardó correctamente la mensualidad con fecha " + item.FechaInicio.ToString() + " en el sistema para el servicio " + item.IdUsuarioM;
-                                        wPagos.Cell(filaPagos, 2).Value = "Satisfactorio";
-                                        filaPagos++;
-
-                                        // Guardar pagos asociados a esta nueva mensualidad
-                                        var Pagos = ListHistorialPagos.Where(x => x.IdMensualidad == idMensualidadOriginalLocal).ToList();
-                                        foreach (var itempagos in Pagos)
-                                        {
-                                            HistorialPagosModel HP = new HistorialPagosModel
-                                            {
-                                                Id = 0,
-                                                FechaRecibido = itempagos.FechaRecibido,
-                                                Cantidad = itempagos.Cantidad,
-                                                Comentario = itempagos.Comentario,
-                                                IdBanco = itempagos.IdBanco,
-                                                Referencia = itempagos.Referencia,
-                                                Imagen = itempagos.Imagen,
-                                                IdMensualidad = resultMensualidad,
-                                                IdUsuario = itempagos.IdUsuario
-                                            };
-                                            int rhp = obj.SaveHistorialPagos(HP).Result;
-                                            if (rhp != 0)
-                                            {
-                                                if(ContadorFolios == 0 || ContadorFolios == 6
-                                                    || FechaFolio != HP.FechaRecibido)
-                                                {
-                                                    ContadorFolios = 0;
-                                                    FechaFolio = HP.FechaRecibido;
-                                                    Folio = obj.GetUltimoFolio("Mensualidades").Result.Folio + 1;
-                                                }
-                                                var r = obj.UpdateFoliobyIdHistorial(rhp, "Mensualidades", Folio).Result;
-                                                ContadorFolios++;
-                                                wPagos.Cell(filaPagos, 1).Value = "Se guardó correctamente el pago con fecha " + itempagos.FechaRecibido.ToString() + " de la mensualidad con fecha " + item.FechaInicio.ToString() + " en el sistema";
-                                                wPagos.Cell(filaPagos, 2).Value = "Satisfactorio";
-                                                filaPagos++;
-                                            }
-                                            else
-                                            {
-                                                wPagos.Cell(filaPagos, 1).Value = "Error al guardar el pago con fecha " + itempagos.FechaRecibido.ToString() + " de la mensualidad con fecha " + item.FechaInicio.ToString() + " en el sistema";
-                                                wPagos.Cell(filaPagos, 2).Value = "Error";
-                                                filaPagos++;
-                                            }
-                                        }
-                                    }
-                                    else
+                                        Id = buscarHistPago.Id,
+                                        FechaRecibido = Historial.FechaRecibido,
+                                        Cantidad = Historial.Cantidad,
+                                        Comentario = Historial.Comentario,
+                                        IdBanco = Historial.IdBanco,
+                                        Banco = Historial.Banco,
+                                        Referencia = Historial.Referencia,
+                                        Imagen = Historial.Imagen,
+                                        IdMensualidad = r,
+                                        IdUsuario = Historial.IdUsuario
+                                    };
+                                    int r2 = obj.SaveHistorialPagos(HistP).Result;
+                                    if (r2 <= 0)
                                     {
-                                        wPagos.Cell(filaPagos, 1).Value = "Error al intentar guardar la mensualidad con fecha " + item.FechaInicio.ToString() + " en el sistema para el servicio " + item.IdUsuarioM;
-                                        wPagos.Cell(filaPagos, 2).Value = "Error";
-                                        filaPagos++;
+                                        wsCambios.Cell(filaCambios, 1).Value = "Error al guardar el historial de pago del servicio con id " + item.IdUsuarioM.ToString() + " no existe en el sistema con fecha " + Historial.FechaRecibido.ToString();
+                                        wsCambios.Cell(filaCambios, 2).Value = "Error";
+                                        filaCambios++;
                                     }
                                 }
                                 else
                                 {
-                                    // La mensualidad ya existe, pero evaluamos si le incrementaron pagos nuevos (comportamiento incremental sin sobreescribir)
-                                    wPagos.Cell(filaPagos, 1).Value = "Ya existe la mensualidad registradas en el sistema para el servicio " + item.IdUsuarioM;
-                                    wPagos.Cell(filaPagos, 2).Value = "Error";
-                                    filaPagos++;
+                                    wsCambios.Cell(filaCambios, 1).Value = "Error al guardar la mensualidad del servicio con id " + item.IdUsuarioM.ToString() + " no existe en el sistema con fecha " + item.FechaInicio.ToString();
+                                    wsCambios.Cell(filaCambios, 2).Value = "Error";
+                                    filaCambios++;
                                 }
+                                var Instalacion = ListInstalacion.Where(x => x.IdUsuarioM == item.IdUsuarioM).FirstOrDefault();
+                                var buscarinstalacion = obj.GetInstalacionesbyIdUsuarioM(item.IdUsuarioM).Result;
+                                var ExistInstalacion = buscarinstalacion.Where(x => x.Fecha_Instalacion == Instalacion.Fecha_Instalacion).FirstOrDefault();
+                                InstalacionModel Inst = new InstalacionModel()
+                                {
+                                    Id = ExistInstalacion.Id,
+                                    IdUsuarioM = item.IdUsuarioM,
+                                    IdUsuario = Instalacion.IdUsuario,
+                                    Folio = string.Empty, 
+                                    Fecha_Instalacion = Instalacion.Fecha_Instalacion,
+                                    Modalidad = Instalacion.Modalidad,
+                                    RB = Instalacion.RB,
+                                    Antena = Instalacion.Antena,
+                                    Cable = Instalacion.Cable,
+                                    Router = Instalacion.Router,
+                                    Cargador = Instalacion.Cargador,
+                                    Tubo = Instalacion.Tubo,
+                                    IP = Instalacion.IP,
+                                    Sector = Instalacion.Sector,
+                                    Caja = Instalacion.Caja,
+                                    Puerto_Externo = Instalacion.Puerto_Externo,
+                                    Spliter = Instalacion.Spliter,
+                                    Puerto_Interno = Instalacion.Puerto_Interno,
+                                    Latitud = Instalacion.Latitud,
+                                    Longitud = Instalacion.Longitud,
+                                    Total = Instalacion.Total,
+                                    Nota = Instalacion.Nota,
+                                };
+                               var resultInst = obj.SaveInstalacion(Inst).Result;
                             }
-                            wPagos.Columns().AdjustToContents();
+                            wsCambios.Columns().AdjustToContents();
                             workbook.SaveAs(saveFileDialog.FileName);
                         }
 
@@ -1850,27 +1517,21 @@ namespace Mikrotik_Administrador.Catalogos
         {
             if (RBMikrotiks.Checked == false)
                 return;
-            RBCajas.Checked = false;
             RBMensualidades.Checked = false;
             RBMikrotiks.Checked = true;
+            cbTodos.Visible = true;
+            CBTodosMikrotiks.Visible = true;
         }
 
         private void RBMensualidades_CheckedChanged(object sender, EventArgs e)
         {
             if (RBMensualidades.Checked == false)
                 return;
-            RBCajas.Checked = false;
             RBMikrotiks.Checked = false;
             RBMensualidades.Checked = true;
+            cbTodos.Visible = false;
+            CBTodosMikrotiks.Visible = false;
         }
 
-        private void RBCajas_CheckedChanged(object sender, EventArgs e)
-        {
-            if (RBCajas.Checked == false)
-                return;
-            RBMikrotiks.Checked = false;
-            RBMensualidades.Checked = false;
-            RBCajas.Checked = true;
-        }
     }
 }

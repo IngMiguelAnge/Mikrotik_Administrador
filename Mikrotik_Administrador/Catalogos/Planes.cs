@@ -187,6 +187,17 @@ namespace Mikrotik_Administrador
                     DefaultCellStyle = estiloBotones
                 };
                 dgvPlanes.Columns.Add(btnVerMikrotiks);
+                DataGridViewButtonColumn btnCambiarEstatus = new DataGridViewButtonColumn
+                {
+                    Name = "btnCambiarEstatus",
+                    HeaderText = "Acción",
+                    Text = "Cambiar Estatus",
+                    UseColumnTextForButtonValue = true,
+                    AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
+                    FlatStyle = FlatStyle.Flat,
+                    DefaultCellStyle = estiloBotones
+                };
+                dgvPlanes.Columns.Add(btnEditar);
             }
             else {
                 DataGridViewButtonColumn btnAsignar = new DataGridViewButtonColumn
@@ -204,17 +215,17 @@ namespace Mikrotik_Administrador
             dgvPlanes.AllowUserToAddRows = false;
         }
 
-        private void dgvPlanes_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        private async void dgvPlanes_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
             // Evitar errores si hacen click en el encabezado
             if (e.RowIndex < 0) return;
-            var Id = dgvPlanes.Rows[e.RowIndex].Cells["Id"].Value;
+            var Id = Convert.ToInt32(dgvPlanes.Rows[e.RowIndex].Cells["Id"].Value);
             NombrePlan = (string)dgvPlanes.Rows[e.RowIndex].Cells["Nombre"].Value;
             switch (dgvPlanes.Columns[e.ColumnIndex].Name)
             {
                 case "btnEditar":
                     Plan m = new Plan();
-                    m.Id = Convert.ToInt32(Id);
+                    m.Id = Id;
                     m.IdResponsable = IdResponsable;
                     m.ShowDialog();
                     BuscarPlanes();
@@ -240,8 +251,13 @@ namespace Mikrotik_Administrador
                         return;
                     }
                     MikrotiksAnidados MA = new MikrotiksAnidados();
-                    MA.IdPlan = Convert.ToInt32(Id);
+                    MA.IdPlan = Id;
                     MA.ShowDialog();
+                    break;
+                case "btnCambiarEstatus":
+                    AppRepository obj = new AppRepository();
+                    await obj.UpdateEstatusPlan(Id);
+                    BuscarPlanes();
                     break;
             }
         }
