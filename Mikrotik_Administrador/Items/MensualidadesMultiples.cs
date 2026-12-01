@@ -1533,7 +1533,7 @@ namespace Mikrotik_Administrador.Catalogos
                                     filaCambios++;
                                     continue;
                                 }
-                                var Mensualidad = obj.GetMensualidadbyIdUsuarioM(item.IdUsuarioM).Result;
+                                var Mensualidad = obj.GetMensualidades(item.IdUsuarioM).Result;
                                 var buscarMensualidad = Mensualidad.Where(x => x.FechaInicio == item.FechaInicio).FirstOrDefault();
 
                                 MensualidadModel Men = new MensualidadModel()
@@ -1611,6 +1611,23 @@ namespace Mikrotik_Administrador.Catalogos
                                     Nota = Instalacion.Nota,
                                 };
                                 var resultInst = obj.SaveInstalacion(Inst).Result;
+
+                                var Suspension = MisSuspensiones.Where(x => x.IdUsuarioM == item.IdUsuarioM).FirstOrDefault();
+                                var buscarsuspension = obj.GetSuspensionesbyIdUsuarioM(item.IdUsuarioM, string.Empty).Result;
+                                var Existsuspension = buscarsuspension.Where(x => x.Fecha == Suspension.Fecha).FirstOrDefault();
+                              if(Suspension != null)
+                                {
+                                    SuspensionModel sus = new SuspensionModel()
+                                    {
+                                        Id = Existsuspension == null ? 0 : Existsuspension.Id,
+                                        Fecha = Suspension.Fecha,
+                                        Nota = Suspension.Nota.Trim(),
+                                        Estatus = true,
+                                        IdUsuario = Suspension.IdUsuario,
+                                        IdUsuarioM = Suspension.IdUsuarioM,
+                                    };
+                                    var resultSusp = obj.SaveSuspension(sus).Result;
+                                }                               
                             }
                             wsCambios.Columns().AdjustToContents();
                             workbook.SaveAs(saveFileDialog.FileName);
