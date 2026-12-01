@@ -33,6 +33,7 @@
             this.txtNota = new System.Windows.Forms.TextBox();
             this.label4 = new System.Windows.Forms.Label();
             this.btnGuardar = new System.Windows.Forms.Button();
+            this.cbFecha = new System.Windows.Forms.CheckBox();
             this.SuspendLayout();
             // 
             // dtpFecha
@@ -91,11 +92,27 @@
             this.btnGuardar.UseVisualStyleBackColor = false;
             this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
             // 
+            // cbFecha
+            // 
+            this.cbFecha.AutoSize = true;
+            this.cbFecha.Checked = true;
+            this.cbFecha.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.cbFecha.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cbFecha.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
+            this.cbFecha.Location = new System.Drawing.Point(276, 55);
+            this.cbFecha.Name = "cbFecha";
+            this.cbFecha.Size = new System.Drawing.Size(260, 29);
+            this.cbFecha.TabIndex = 5;
+            this.cbFecha.Text = "¿Con fecha de suspensión?";
+            this.cbFecha.UseVisualStyleBackColor = true;
+            this.cbFecha.CheckedChanged += new System.EventHandler(this.cbFecha_CheckedChanged);
+            // 
             // Suspension
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(611, 450);
+            this.Controls.Add(this.cbFecha);
             this.Controls.Add(this.btnGuardar);
             this.Controls.Add(this.txtNota);
             this.Controls.Add(this.label4);
@@ -118,5 +135,6 @@
         private System.Windows.Forms.TextBox txtNota;
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Button btnGuardar;
+        private System.Windows.Forms.CheckBox cbFecha;
     }
 }

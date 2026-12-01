@@ -555,24 +555,21 @@ namespace Mikrotik_Administrador.Catalogos
                                 Suspencion = fechaSuspParseada;
                             }
                             DateTime? fechaSusp = Suspencion?.Date;
-                            if (fechaSusp is DateTime fechaValida)
-                            {
-                                var buscarExisteSuspension = ListSuspensiones.Where(x => x.IdUsuarioM == IdUsuarioM
-                                && x.Fecha == fechaValida).ToList();
-                                if (buscarExisteSuspension.Count() <= 0)
-                                {
+                            if (fechaSusp != null || !string.IsNullOrEmpty(CommentSuspension))
+                            {          
                                     ListSuspensionesModel AgregarSuspension = new ListSuspensionesModel()
                                     {
                                         Id = IdSuspension,
-                                        Fecha = fechaValida,
+                                        Fecha = fechaSusp,
                                         Estatus = "Activo",
+                                        Nota = CommentSuspension,
                                         IdUsuarioM = IdUsuarioM,
                                     };
                                     ListSuspensiones.Add(AgregarSuspension);
                                     SuspensionModel susp = new SuspensionModel()
                                     {
                                         Id = IdSuspension,
-                                        Fecha = fechaValida,
+                                        Fecha = fechaSusp,
                                         Nota = CommentSuspension,
                                         Estatus = true,
                                         IdUsuarioM = IdUsuarioM,
@@ -580,16 +577,15 @@ namespace Mikrotik_Administrador.Catalogos
                                     };
                                     MisSuspensiones.Add(susp);
                                     IdSuspension++;
-                                }
 
                             }
                             for (int i = 1; i <= 12; i++)
                             {
-                                if (fechaSusp.HasValue &&
-                                (fechaSusp.Value.Year < Anio || (fechaSusp.Value.Year == Anio && fechaSusp.Value.Month < i)))
-                                {
-                                    break;
-                                }
+                                //if (fechaSusp.HasValue &&
+                                //(fechaSusp.Value.Year < Anio || (fechaSusp.Value.Year == Anio && fechaSusp.Value.Month < i)))
+                                //{
+                                //    break;
+                                //}
                                 var celda = row.Cell(Correr);
                                 string textoCelda = celda.GetFormattedString().Trim();
                                 string textoMayus = textoCelda.ToUpperInvariant();
@@ -598,9 +594,9 @@ namespace Mikrotik_Administrador.Catalogos
                                 bool tieneComentarioEnCero = textoCelda == "0" && !string.IsNullOrWhiteSpace(comentario);
                                 bool esMarcaEspecial = textoMayus == "OJO" || textoMayus == "P";
                                 bool esNumeroDistintoDeCero = pagoEvaluado != 0m;
-                                bool esMesDeSuspension = fechaSusp.HasValue &&
-                            fechaSusp.Value.Year == Anio &&
-                            fechaSusp.Value.Month == i;
+                                //    bool esMesDeSuspension = fechaSusp.HasValue &&
+                                //fechaSusp.Value.Year == Anio &&
+                               //fechaSusp.Value.Month == i;
                                 if (!string.IsNullOrWhiteSpace(textoCelda) && (esNumeroDistintoDeCero || tieneComentarioEnCero || esMarcaEspecial))
                                 {
                                     // Si es número válido usa ese número; si es "OJO", "P" o texto no numérico, queda en 0m
@@ -613,14 +609,14 @@ namespace Mikrotik_Administrador.Catalogos
                                     ObtenerFechaCorteMes(Anio, i, DiaCorte).AddMonths(1) :
                                     fechaInicio.AddMonths(1);
 
-                                    if (esMesDeSuspension)
-                                    {
-                                        fechaLimite = fechaSusp.Value;
-                                    }
-                                    else if (fechaSusp.HasValue && fechaLimite > fechaSusp.Value)
-                                    {
-                                        fechaLimite = fechaSusp.Value;
-                                    }
+                                    //if (esMesDeSuspension)
+                                    //{
+                                    //    fechaLimite = fechaSusp.Value;
+                                    //}
+                                    //else if (fechaSusp.HasValue && fechaLimite > fechaSusp.Value)
+                                    //{
+                                    //    fechaLimite = fechaSusp.Value;
+                                    //}
                                     if (ListMensualidades.Where(c => c.IdUsuarioM == IdUsuarioM
                                     && c.FechaInicio == fechaInicio).Count() > 0)
                                     {
@@ -1107,6 +1103,16 @@ namespace Mikrotik_Administrador.Catalogos
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
             {
+                Name = "Nota",
+                HeaderText = "Nota",
+                DataPropertyName = "Nota",
+                ReadOnly = true,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.None, // Mejor control de ancho
+                Width = 200,
+                SortMode = DataGridViewColumnSortMode.Automatic
+            });
+            DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
+            {
                 Name = "Estatus",
                 HeaderText = "Estatus",
                 DataPropertyName = "Estatus",
@@ -1535,7 +1541,6 @@ namespace Mikrotik_Administrador.Catalogos
                                 }
                                 var Mensualidad = obj.GetMensualidades(item.IdUsuarioM).Result;
                                 var buscarMensualidad = Mensualidad.Where(x => x.FechaInicio == item.FechaInicio).FirstOrDefault();
-
                                 MensualidadModel Men = new MensualidadModel()
                                 {
                                     Id = buscarMensualidad == null ? 0 : buscarMensualidad.Id,
@@ -1549,11 +1554,11 @@ namespace Mikrotik_Administrador.Catalogos
                                     Estatus = true,
                                 };
                                 int r = obj.SaveMensualidad(Men).Result;
+                               
                                 if (r > 0)
                                 {
                                     var Historial = ListHistorialPagos.Where(x => x.IdMensualidad == item.Id).FirstOrDefault();
                                     var Hist = obj.GetHistorialPagos(r, string.Empty, 0, 0).Result;
-                                    decimal Sumatotal = Hist.Where(x => x.Estatus == "Activo").Sum(p => p.Cantidad);
                                     var buscarHistPago = Hist.Where(x => x.FechaRecibido == Historial.FechaRecibido).FirstOrDefault();
                                     HistorialPagosModel HistP = new HistorialPagosModel()
                                     {
@@ -1569,6 +1574,12 @@ namespace Mikrotik_Administrador.Catalogos
                                         IdUsuario = Historial.IdUsuario
                                     };
                                     int r2 = obj.SaveHistorialPagos(HistP).Result;
+                                    if(buscarHistPago == null)
+                                    {
+                                        int Folio = obj.GetUltimoFolio("Mensualidades").Result.Folio + 1;
+                                        var rfolio = obj.UpdateFoliobyIdHistorial(r2, "Mensualidades", Folio).Result;
+                                    }
+
                                     if (r2 <= 0)
                                     {
                                         wsCambios.Cell(filaCambios, 1).Value = "Error al guardar el historial de pago del servicio con id " + item.IdUsuarioM.ToString() + " no existe en el sistema con fecha " + Historial.FechaRecibido.ToString();
@@ -1611,10 +1622,11 @@ namespace Mikrotik_Administrador.Catalogos
                                     Nota = Instalacion.Nota,
                                 };
                                 var resultInst = obj.SaveInstalacion(Inst).Result;
-
                                 var Suspension = MisSuspensiones.Where(x => x.IdUsuarioM == item.IdUsuarioM).FirstOrDefault();
                                 var buscarsuspension = obj.GetSuspensionesbyIdUsuarioM(item.IdUsuarioM, string.Empty).Result;
-                                var Existsuspension = buscarsuspension.Where(x => x.Fecha == Suspension.Fecha).FirstOrDefault();
+                                var Existsuspension = buscarsuspension.Where(x => x.Fecha == Suspension.Fecha &&
+                                x.Nota == Suspension.Nota.Trim()
+                                ).FirstOrDefault();
                               if(Suspension != null)
                                 {
                                     SuspensionModel sus = new SuspensionModel()
@@ -1703,5 +1715,18 @@ namespace Mikrotik_Administrador.Catalogos
             DGVClientes.Columns.Clear();
         }
 
+        private void DGVClientes_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            int maxCaracteres = 30;
+
+            if (DGVClientes.Columns[e.ColumnIndex].Name == "Nota" && e.Value is string texto)
+            {
+                if (texto.Length > maxCaracteres)
+                {
+                    e.Value = texto.Substring(0, maxCaracteres) + "...";
+                    e.FormattingApplied = true;
+                }
+            }
+        }
     }
 }

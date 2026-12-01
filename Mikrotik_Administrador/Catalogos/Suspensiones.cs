@@ -88,6 +88,16 @@ namespace Mikrotik_Administrador.Catalogos
             });
             DGVSuspensiones.Columns.Add(new DataGridViewTextBoxColumn
             {
+                Name = "Nota",
+                HeaderText = "Nota",
+                DataPropertyName = "Nota",
+                ReadOnly = true,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.None, // Mejor control de ancho
+                Width = 200,
+                SortMode = DataGridViewColumnSortMode.Automatic
+            });
+            DGVSuspensiones.Columns.Add(new DataGridViewTextBoxColumn
+            {
                 Name = "Estatus",
                 HeaderText = "Estatus",
                 DataPropertyName = "Estatus",
@@ -167,5 +177,18 @@ namespace Mikrotik_Administrador.Catalogos
             Buscar();
         }
 
+        private void DGVSuspensiones_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            int maxCaracteres = 30;
+
+            if (DGVSuspensiones.Columns[e.ColumnIndex].Name == "Nota" && e.Value is string texto)
+            {
+                if (texto.Length > maxCaracteres)
+                {
+                    e.Value = texto.Substring(0, maxCaracteres) + "...";
+                    e.FormattingApplied = true;
+                }
+            }
+        }
     }
 }

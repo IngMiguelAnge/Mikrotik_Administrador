@@ -89,6 +89,7 @@
             this.DGVSuspensiones.Size = new System.Drawing.Size(762, 316);
             this.DGVSuspensiones.TabIndex = 0;
             this.DGVSuspensiones.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.DGVSuspensiones_CellContentClick);
+            this.DGVSuspensiones.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.DGVSuspensiones_CellFormatting);
             // 
             // panelTop
             // 

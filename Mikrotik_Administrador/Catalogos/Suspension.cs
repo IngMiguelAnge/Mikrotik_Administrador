@@ -32,8 +32,9 @@ namespace Mikrotik_Administrador.Catalogos
             AppRepository obj = new AppRepository();
             var Suspension = SuspensionporExcel != null ?
                SuspensionporExcel : obj.GetSuspensionById(Id).Result;
-            dtpFecha.Value = Suspension.Fecha;
+            dtpFecha.Value = Suspension.Fecha ?? DateTime.Now;
             txtNota.Text = Suspension.Nota;
+            cbFecha.Checked = Suspension.Fecha == null ? false: true;
             if (SuspensionporExcel != null)
                 btnGuardar.Visible = false;
         }
@@ -44,13 +45,25 @@ namespace Mikrotik_Administrador.Catalogos
             SuspensionModel sus = new SuspensionModel()
             {
                 Id = Id,
-                Fecha = dtpFecha.Value,
+                Fecha = cbFecha.Checked == true ? dtpFecha.Value : (DateTime?)null,
                 Nota = txtNota.Text.Trim(),
                 Estatus = true,
                 IdUsuario = IdResponsable,
                 IdUsuarioM = IdUsuarioM,
             };
             var Suspension = obj.SaveSuspension(sus);
+        }
+
+        private void cbFecha_CheckedChanged(object sender, EventArgs e)
+        {
+            if (cbFecha.Checked == false)
+            {
+                dtpFecha.Enabled = false;
+            }
+            else
+            {
+                dtpFecha.Enabled = true;
+            }
         }
     }
 }

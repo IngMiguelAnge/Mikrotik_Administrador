@@ -116,6 +116,7 @@
             this.DGVClientes.Size = new System.Drawing.Size(1238, 254);
             this.DGVClientes.TabIndex = 12;
             this.DGVClientes.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.DGVClientes_CellContentClick);
+            this.DGVClientes.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.DGVClientes_CellFormatting);
             // 
             // txtCliente
             // 

@@ -90,7 +90,7 @@ namespace Mikrotik_Administrador.Data
             return new SuspensionModel()
             {
                 Id = (int)reader["Id"],
-                Fecha = (DateTime)reader["Fecha"],
+                Fecha = (DateTime?)reader["Fecha"],
                 Nota = (string)reader["Nota"],
                 Estatus = (bool)reader["Estatus"],
                 IdUsuarioM = (int)reader["IdUsuarioM"],
@@ -154,7 +154,8 @@ namespace Mikrotik_Administrador.Data
             {
                 Id = (int)reader["Id"],
                 IdUsuarioM = (int)reader["IdUsuarioM"],
-                Fecha = (DateTime)reader["Fecha"],
+                Fecha = (DateTime?)reader["Fecha"],
+                Nota = reader["Nota"]?.ToString() ?? string.Empty,
                 Estatus = (string)reader["Estatus"],
             };
         }
