@@ -58,15 +58,7 @@ namespace Mikrotik_Administrador.Catalogos
             {
                 CBInstalador.SelectedValue = RInstalacion.IdUsuario;
                 dtpFecha.Value = RInstalacion.Fecha_Instalacion;
-                CBModalidad.SelectedItem = RInstalacion.Modalidad;
-                if (RInstalacion.Antena == string.Empty)
-                {
-                    RBFibra.Checked = true;
-                }
-                else
-                {
-                    RBAntena.Checked = true;
-                }
+                CBModalidad.SelectedItem = RInstalacion.Modalidad;               
                 txtAntena.Text = RInstalacion.Antena;
                 txtRB.Text = RInstalacion.RB;
                 txtSector.Text = RInstalacion.Sector;
@@ -86,6 +78,14 @@ namespace Mikrotik_Administrador.Catalogos
                 txtNota.Text = RInstalacion.Nota;
                 if(InstalacionporExcel != null)
                    btnGuardar.Visible = false;
+                if (RInstalacion.Antena == string.Empty)
+                {
+                    RBFibra.Checked = true;
+                }
+                else
+                {
+                    RBAntena.Checked = true;
+                }
             }
         }
 

@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
+using System.Data.Entity.Infrastructure;
 using System.Data.Entity.Migrations.Model;
 using System.IO;
 using System.Linq;
@@ -528,6 +529,7 @@ namespace Mikrotik_Administrador.Catalogos
                             DateTime Instalacion = row.Cell(26).DataType == ClosedXML.Excel.XLDataType.DateTime
                             ? row.Cell(26).GetDateTime()
                             : Convert.ToDateTime(row.Cell(26).GetString().Trim());
+                            string Modalidad = row.Cell(28).GetValue<string>().Trim();
                             var celdaSuspension = row.Cell(21);
                             string textoSuspension = celdaSuspension.GetFormattedString().Trim();
                             DateTime? Suspencion = null;
@@ -569,7 +571,7 @@ namespace Mikrotik_Administrador.Catalogos
                                     // Si es número válido usa ese número; si es "OJO", "P" o texto no numérico, queda en 0m
                                     decimal Pago = pagoEvaluado;
                                     DateTime fechaInicio = (Instalacion.Year == Anio && Instalacion.Month == i)
-                                    ? Instalacion
+                                    && Modalidad.ToUpper() == "INSTALACIÓN" ? Instalacion
                                     : ObtenerFechaCorteMes(Anio, i, DiaCorte);
                                     DateTime fechaLimite =
                                     fechaInicio == Instalacion ?
@@ -623,33 +625,45 @@ namespace Mikrotik_Administrador.Catalogos
                                 .Where(x => x.IdUsuarioM == IdUsuarioM)
                                 .OrderByDescending(x => x.FechaInicio)
                                 .FirstOrDefault();
-                            UsuariosandPlanesModel cliente = new UsuariosandPlanesModel()
+                            int IdCliente = Convert.ToInt32(row.Cell(1).GetValue<int>());
+                            var ExistCliente = ListClientes.Where(x => x.IdCliente == IdCliente).ToList();
+                            if(ExistCliente.Count <= 0)
                             {
-                                IdCliente = Convert.ToInt32(row.Cell(1).GetValue<int>()),
-                                Cliente = row.Cell(2).GetString().Trim(),
-                                IdUser = IdUsuarioM,
-                                Usuario = row.Cell(4).GetString().Trim(),
-                                IdPlan = DatosUsuarioM.IdPlanOriginal,
-                                Plan = DatosPlan.Nombre,
-                                Estatus = DatosUsuarioM.Estatus,
-                                Mikrotik = row.Cell(5).GetString().Trim(),
-                                Mensualidad = ultimaMensualidad.FechaInicio >= DateTime.Now
+                                var Datoscliente = obj.GetClienteById(IdCliente).Result;
+                                var DatosUserM = obj.GetUsuariosMikrotiksById(IdUsuarioM).Result;
+                                UsuariosandPlanesModel cliente = new UsuariosandPlanesModel()
+                                {
+                                    IdCliente = IdCliente,
+                                    Cliente = Datoscliente.Nombre == null ? string.Empty: Datoscliente.Nombre,
+                                    IdUser = IdUsuarioM,
+                                    Usuario = DatosUserM.Nombre == null ? string.Empty: DatosUserM.Nombre,
+                                    IdPlan = DatosUsuarioM.IdPlanOriginal,
+                                    Plan = DatosPlan.Nombre,
+                                    Estatus = DatosUsuarioM.Estatus,
+                                    Mikrotik = row.Cell(5).GetString().Trim(),
+                                    Mensualidad = ultimaMensualidad.FechaInicio >= DateTime.Now
                                 && ultimaMensualidad.Pagado == true ? "Pagado"
                                 : "Pendiente"
-                            };
-                            ListClientes.Add(cliente);
-                            ListInstalacionesModel ListaInstalaciones = new ListInstalacionesModel()
+                                };
+                                ListClientes.Add(cliente);
+                            }
+                            if(Modalidad != string.Empty)
                             {
-                                Id = IdInstalacion,
-                                IdUsuarioM = IdUsuarioM,
-                                Folio = "F" + IdInstalacion.ToString(),
-                                Fecha_Instalacion = Instalacion,
-                                Modalidad = row.Cell(28).GetValue<string>().ToUpper(),
-                                Latitud = row.Cell(41).GetValue<string>(),
-                                Longitud = row.Cell(42).GetValue<string>(),
-                                Total = Convert.ToDecimal(row.Cell(43).GetValue<decimal>()),
-                            };
-                            ListInstalaciones.Add(ListaInstalaciones);
+                                ListInstalacionesModel ListaInstalaciones = new ListInstalacionesModel()
+                                {
+                                    Id = IdInstalacion,
+                                    IdUsuarioM = IdUsuarioM,
+                                    Folio = "F" + IdInstalacion.ToString(),
+                                    Fecha_Instalacion = Instalacion,
+                                    Modalidad = Modalidad,
+                                    Latitud = row.Cell(41).GetValue<string>(),
+                                    Longitud = row.Cell(42).GetValue<string>(),
+                                    Total = Convert.ToDecimal(row.Cell(43).GetValue<decimal>()),
+                                };
+                                ListInstalaciones.Add(ListaInstalaciones);
+                                IdInstalacion++;
+                            }
+                            
                             InstalacionModel Inst = new InstalacionModel()
                             {
                                 Id = IdInstalacion,
@@ -962,7 +976,7 @@ namespace Mikrotik_Administrador.Catalogos
         public void CrearTablaInstalaciones(int IdUsuarioM)
         {
             CrearGridViewInstalaciones();
-            var listaFinal = ListInstalaciones?.ToList() ?? new List<ListInstalacionesModel>();
+            var listaFinal = ListInstalaciones.Where(x=>x.IdUsuarioM == IdUsuarioM)?.ToList() ?? new List<ListInstalacionesModel>();
             DGVClientes.DataSource = new SortableBindingList<ListInstalacionesModel>(listaFinal);
         }
         public void CrearTablaHistorial()

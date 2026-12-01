@@ -1,0 +1,51 @@
+﻿using Microsoft.Identity.Client.Extensibility;
+using Mikrotik_Administrador.Data;
+using Mikrotik_Administrador.Model;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace Mikrotik_Administrador.Catalogos
+{
+    public partial class Suspension : Form
+    {
+        public int Id { get; set; }
+        public int IdResponsable { get; set; }
+        public int IdUsuarioM { get; set; }
+        public Suspension()
+        {
+            InitializeComponent();
+        }
+
+        private void Suspension_Load(object sender, EventArgs e)
+        {
+            if (Id == 0)
+            return;
+            AppRepository obj = new AppRepository();
+            var Suspension = obj.GetSuspensionById(Id).Result;
+            dtpFecha.Value = Suspension.Fecha;
+            txtNota.Text = Suspension.Nota;
+        }
+
+        private void btnGuardar_Click(object sender, EventArgs e)
+        {
+            AppRepository obj = new AppRepository();
+            SuspensionModel sus = new SuspensionModel()
+            {
+                Id = Id,
+                Fecha = dtpFecha.Value,
+                Nota = txtNota.Text.Trim(),
+                Estatus = true,
+                IdUsuario = IdResponsable,
+                IdUsuarioM = IdUsuarioM,
+            };
+            var Suspension = obj.SaveSuspension(sus);
+        }
+    }
+}

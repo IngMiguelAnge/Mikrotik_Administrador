@@ -27,11 +27,6 @@ namespace Mikrotik_Administrador.Catalogos
             InitializeComponent();
         }
 
-        private void btnBuscar_Click(object sender, EventArgs e)
-        {
-            Buscar();
-        }
-
         private void Extras_Load(object sender, EventArgs e)
         {
             Buscar();
@@ -229,7 +224,6 @@ namespace Mikrotik_Administrador.Catalogos
                             Hi.IdExtra = Id;
                             Hi.IdDeuda = 0;
                             Hi.Faltante = Costo - suma < 0 ? 0 : Costo - suma;
-                            //Hi.CostoExtra = Costo;
                             Hi.IdResponsable = IdResponsable;
                             Hi.Cliente = "";
                             Hi.IdDeudor = IdDeudor;
@@ -258,7 +252,7 @@ namespace Mikrotik_Administrador.Catalogos
             Extra extras = new Extra();
             extras.Id = 0;
             extras.IdDeudor = IdDeudor;
-            extras.IdUsuarioM = IdUsuarioM;
+            extras.IdUsuarioM = IdUsuarioM;            
             extras.ShowDialog();
             Buscar();
         }

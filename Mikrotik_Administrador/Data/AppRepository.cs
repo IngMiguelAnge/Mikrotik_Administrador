@@ -23,6 +23,142 @@ namespace Mikrotik_Administrador.Data
         {
             GC.Collect();
         }
+        #region Suspensiones
+        public async Task<int> SaveSuspension(SuspensionModel obj)
+        {
+            try
+            {
+                using (SqlConnection sql = new SqlConnection(MikrotikConnection))
+                {
+                    using (SqlCommand cmd = new SqlCommand("SaveSuspension", sql))
+                    {
+                        cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                        cmd.Parameters.Add(new SqlParameter("@Id", obj.Id));
+                        cmd.Parameters.Add(new SqlParameter("@Fecha", obj.Fecha));
+                        cmd.Parameters.Add(new SqlParameter("@Nota", obj.Nota));
+                        cmd.Parameters.Add(new SqlParameter("@IdResponsable", obj.IdUsuario));
+                        cmd.Parameters.Add(new SqlParameter("@IdUsuarioM", obj.IdUsuarioM));
+                        SqlParameter outputParam = new SqlParameter("@VResp", System.Data.SqlDbType.Int)
+                        {
+                            Direction = System.Data.ParameterDirection.Output
+                        };
+                        cmd.Parameters.Add(outputParam);
+                        await sql.OpenAsync().ConfigureAwait(false);
+                        await cmd.ExecuteNonQueryAsync().ConfigureAwait(false);
+                        int idGenerado = (outputParam.Value != DBNull.Value) ? Convert.ToInt32(outputParam.Value) : 0;
+                        return idGenerado;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return 0;
+            }
+        }
+
+        public async Task<SuspensionModel> GetSuspensionById(int IdUsuarioM)
+        {
+            SuspensionModel result = new SuspensionModel();
+            List<SuspensionModel> list = new List<SuspensionModel>();
+            try
+            {
+                using (SqlConnection sql = new SqlConnection(MikrotikConnection))
+                {
+                    using (SqlCommand cmd = new SqlCommand("GetSuspensionById", sql))
+                    {
+                        cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                        cmd.Parameters.Add(new SqlParameter("@IdUsuarioM", IdUsuarioM));
+                        await sql.OpenAsync().ConfigureAwait(false);
+                        using (var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false))
+                        {
+                            while (await reader.ReadAsync().ConfigureAwait(false))
+                            {
+                                list.Add(MapToSuspensiones(reader));
+                            }
+                            result = list.Count() > 0 ? list[0] : null;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+            return result;
+        }
+        private SuspensionModel MapToSuspensiones(SqlDataReader reader)
+        {
+            return new SuspensionModel()
+            {
+                Id = (int)reader["Id"],
+                Fecha = (DateTime)reader["Fecha"],
+                Nota = (string)reader["Nota"],
+                Estatus = (bool)reader["Estatus"],
+                IdUsuarioM = (int)reader["IdUsuarioM"],
+                IdUsuario = (int)reader["IdUsuario"],
+            };
+        }
+        public async Task<bool> UpdateEstatusSuspension(int Id)
+        {
+            try
+            {
+                using (SqlConnection sql = new SqlConnection(MikrotikConnection))
+                {
+                    using (SqlCommand cmd = new SqlCommand("UpdateEstatusSuspension", sql))
+                    {
+                        cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                        cmd.Parameters.Add(new SqlParameter("@Id", Id));
+                        await sql.OpenAsync().ConfigureAwait(false);
+                        await cmd.ExecuteNonQueryAsync().ConfigureAwait(false);
+                        return true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+
+
+        public async Task<List<ListSuspensionesModel>> GetSuspensionesbyIdUsuarioM(int IdUsuarioM, string Nota)
+        {
+            List<ListSuspensionesModel> list = new List<ListSuspensionesModel>();
+            try
+            {
+                using (SqlConnection sql = new SqlConnection(MikrotikConnection))
+                {
+                    using (SqlCommand cmd = new SqlCommand("GetSuspensionesbyIdUsuarioM", sql))
+                    {
+                        cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                        cmd.Parameters.Add(new SqlParameter("@IdUsuarioM", IdUsuarioM));
+                        cmd.Parameters.Add(new SqlParameter("@Nota", Nota));
+                        await sql.OpenAsync().ConfigureAwait(false);
+                        using (var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false))
+                        {
+                            while (await reader.ReadAsync().ConfigureAwait(false))
+                            {
+                                list.Add(MapToListSuspensiones(reader));
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+            return list;
+        }
+        private ListSuspensionesModel MapToListSuspensiones(SqlDataReader reader)
+        {
+            return new ListSuspensionesModel()
+            {
+                Id = (int)reader["Id"],
+                Fecha = (DateTime)reader["Fecha"],
+                Estatus = (string)reader["Estatus"],
+            };
+        }
+
+        #endregion
         #region HistorialPagosDeudas
         public async Task<bool> UpdateEstatusHistorialPagosDeudas(int Id, bool IsExtra)
         {
