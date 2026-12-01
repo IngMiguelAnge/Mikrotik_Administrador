@@ -153,6 +153,7 @@ namespace Mikrotik_Administrador.Data
             return new ListSuspensionesModel()
             {
                 Id = (int)reader["Id"],
+                IdUsuarioM = (int)reader["IdUsuarioM"],
                 Fecha = (DateTime)reader["Fecha"],
                 Estatus = (string)reader["Estatus"],
             };

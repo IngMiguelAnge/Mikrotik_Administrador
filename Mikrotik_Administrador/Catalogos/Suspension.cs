@@ -1,5 +1,6 @@
 ﻿using Microsoft.Identity.Client.Extensibility;
 using Mikrotik_Administrador.Data;
+using Mikrotik_Administrador.Items;
 using Mikrotik_Administrador.Model;
 using System;
 using System.Collections.Generic;
@@ -15,6 +16,7 @@ namespace Mikrotik_Administrador.Catalogos
 {
     public partial class Suspension : Form
     {
+        public SuspensionModel SuspensionporExcel { get; set; }
         public int Id { get; set; }
         public int IdResponsable { get; set; }
         public int IdUsuarioM { get; set; }
@@ -28,9 +30,12 @@ namespace Mikrotik_Administrador.Catalogos
             if (Id == 0)
             return;
             AppRepository obj = new AppRepository();
-            var Suspension = obj.GetSuspensionById(Id).Result;
+            var Suspension = SuspensionporExcel != null ?
+               SuspensionporExcel : obj.GetSuspensionById(Id).Result;
             dtpFecha.Value = Suspension.Fecha;
             txtNota.Text = Suspension.Nota;
+            if (SuspensionporExcel != null)
+                btnGuardar.Visible = false;
         }
 
         private void btnGuardar_Click(object sender, EventArgs e)
