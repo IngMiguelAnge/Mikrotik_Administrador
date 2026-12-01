@@ -154,8 +154,10 @@ namespace Mikrotik_Administrador.Data
             {
                 Id = (int)reader["Id"],
                 IdUsuarioM = (int)reader["IdUsuarioM"],
-                Fecha = (DateTime?)reader["Fecha"],
-                Nota = reader["Nota"]?.ToString() ?? string.Empty,
+                Fecha = reader["Fecha"] == DBNull.Value
+                ? (DateTime?)null
+                : Convert.ToDateTime(reader["Fecha"]),
+                Nota = (string)reader["Nota"],
                 Estatus = (string)reader["Estatus"],
             };
         }
