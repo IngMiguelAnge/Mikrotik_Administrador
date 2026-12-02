@@ -681,7 +681,7 @@ namespace Mikrotik_Administrador.Catalogos
                             if (Modalidad != string.Empty)
                             {
                                 var buscarexisteinstalacion = ListInstalaciones.Where(x => x.IdUsuarioM == IdUsuarioM
-                                && x.Fecha_Instalacion == Instalacion).ToList();
+                                && x.Fecha_Instalacion == Instalacion && x.Modalidad == Modalidad).ToList();
                                 if (buscarexisteinstalacion.Count <= 0)
                                 {
                                     ListInstalacionesModel ListaInstalaciones = new ListInstalacionesModel()
@@ -696,37 +696,37 @@ namespace Mikrotik_Administrador.Catalogos
                                         Total = Convert.ToDecimal(row.Cell(43).GetValue<decimal>()),
                                     };
                                     ListInstalaciones.Add(ListaInstalaciones);
+                                    InstalacionModel Inst = new InstalacionModel()
+                                    {
+                                        Id = IdInstalacion,
+                                        IdUsuarioM = IdUsuarioM,
+                                        IdUsuario = row.Cell(24).GetValue<int>(),
+                                        Folio = IdInstalacion,
+                                        Fecha_Instalacion = Instalacion,
+                                        Nota = row.Cell(27).GetValue<string>(),
+                                        Modalidad = row.Cell(28).GetValue<string>().ToUpper(),
+                                        RB = row.Cell(29).GetValue<string>(),
+                                        Antena = row.Cell(30).GetValue<string>(),
+                                        Cable = row.Cell(31).GetValue<string>(),
+                                        Router = row.Cell(32).GetValue<string>(),
+                                        Cargador = row.Cell(33).GetValue<string>(),
+                                        Tubo = row.Cell(34).GetValue<string>(),
+                                        IP = row.Cell(35).GetValue<string>(),
+                                        Sector = row.Cell(36).GetValue<string>(),
+                                        Caja = row.Cell(37).GetValue<int>(),
+                                        Puerto_Externo = row.Cell(38).GetValue<string>(),
+                                        Spliter = row.Cell(39).GetValue<int>(),
+                                        Puerto_Interno = row.Cell(40).GetValue<int>(),
+                                        Latitud = row.Cell(41).GetValue<string>(),
+                                        Longitud = row.Cell(42).GetValue<string>(),
+                                        Total = row.Cell(43).GetValue<decimal>(),
+                                    };
+                                    ListInstalacion.Add(Inst);
                                     IdInstalacion++;
                                 }
-
                             }
 
-                            InstalacionModel Inst = new InstalacionModel()
-                            {
-                                Id = IdInstalacion,
-                                IdUsuarioM = IdUsuarioM,
-                                IdUsuario = row.Cell(24).GetValue<int>(),
-                                Folio = IdInstalacion,
-                                Fecha_Instalacion = Instalacion,
-                                Nota = row.Cell(27).GetValue<string>(),
-                                Modalidad = row.Cell(28).GetValue<string>().ToUpper(),
-                                RB = row.Cell(29).GetValue<string>(),
-                                Antena = row.Cell(30).GetValue<string>(),
-                                Cable = row.Cell(31).GetValue<string>(),
-                                Router = row.Cell(32).GetValue<string>(),
-                                Cargador = row.Cell(33).GetValue<string>(),
-                                Tubo = row.Cell(34).GetValue<string>(),
-                                IP = row.Cell(35).GetValue<string>(),
-                                Sector = row.Cell(36).GetValue<string>(),
-                                Caja = row.Cell(37).GetValue<int>(),
-                                Puerto_Externo = row.Cell(38).GetValue<string>(),
-                                Spliter = row.Cell(39).GetValue<int>(),
-                                Puerto_Interno = row.Cell(40).GetValue<int>(),
-                                Latitud = row.Cell(41).GetValue<string>(),
-                                Longitud = row.Cell(42).GetValue<string>(),
-                                Total = row.Cell(43).GetValue<decimal>(),
-                            };
-                            ListInstalacion.Add(Inst);
+                          
                         }
                     }
                 });

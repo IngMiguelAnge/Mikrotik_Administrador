@@ -56,7 +56,7 @@ namespace Mikrotik_Administrador.Data
             }
         }
 
-        public async Task<SuspensionModel> GetSuspensionById(int IdUsuarioM)
+        public async Task<SuspensionModel> GetSuspensionById(int Id)
         {
             SuspensionModel result = new SuspensionModel();
             List<SuspensionModel> list = new List<SuspensionModel>();
@@ -67,7 +67,7 @@ namespace Mikrotik_Administrador.Data
                     using (SqlCommand cmd = new SqlCommand("GetSuspensionById", sql))
                     {
                         cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                        cmd.Parameters.Add(new SqlParameter("@IdUsuarioM", IdUsuarioM));
+                        cmd.Parameters.Add(new SqlParameter("@Id", Id));
                         await sql.OpenAsync().ConfigureAwait(false);
                         using (var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false))
                         {
@@ -90,7 +90,9 @@ namespace Mikrotik_Administrador.Data
             return new SuspensionModel()
             {
                 Id = (int)reader["Id"],
-                Fecha = (DateTime?)reader["Fecha"],
+                Fecha = reader["Fecha"] == DBNull.Value
+                ? (DateTime?)null
+                : Convert.ToDateTime(reader["Fecha"]),
                 Nota = (string)reader["Nota"],
                 Estatus = (bool)reader["Estatus"],
                 IdUsuarioM = (int)reader["IdUsuarioM"],

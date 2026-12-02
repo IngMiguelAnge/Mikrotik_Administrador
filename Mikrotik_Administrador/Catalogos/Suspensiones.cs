@@ -190,5 +190,10 @@ namespace Mikrotik_Administrador.Catalogos
                 }
             }
         }
+
+        private void Suspensiones_Load(object sender, EventArgs e)
+        {
+            Buscar();
+        }
     }
 }

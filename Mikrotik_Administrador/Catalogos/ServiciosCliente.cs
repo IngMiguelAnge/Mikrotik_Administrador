@@ -189,13 +189,24 @@ namespace Mikrotik_Administrador
             {
                 Name = "btnInstalacion",
                 HeaderText = "Acción",
-                Text = "Instalación",
+                Text = "Instalaciónes",
                 UseColumnTextForButtonValue = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
                 FlatStyle = FlatStyle.Flat,
                 DefaultCellStyle = estiloBotones
             };
             DGVServicios.Columns.Add(btnInstalacion);
+            DataGridViewButtonColumn btnSuspensiones = new DataGridViewButtonColumn
+            {
+                Name = "btnSuspensiones",
+                HeaderText = "Acción",
+                Text = "Suspensiones",
+                UseColumnTextForButtonValue = true,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
+                FlatStyle = FlatStyle.Flat,
+                DefaultCellStyle = estiloBotones
+            };
+            DGVServicios.Columns.Add(btnSuspensiones);
             DataGridViewButtonColumn btnExtras = new DataGridViewButtonColumn
             {
                 Name = "btnExtras",
@@ -310,6 +321,12 @@ namespace Mikrotik_Administrador
 
             switch (DGVServicios.Columns[e.ColumnIndex].Name)
             {
+                case "btnSuspensiones":
+                    Suspensiones sus = new Suspensiones();
+                    sus.IdUsuarioM = Id;
+                    sus.IdResponsable = IdResponsable;
+                    sus.ShowDialog();
+                    break;
                 case "btnInstalacion":
                     Instalaciones inst = new Instalaciones();
                     inst.IdUsuarioM = Id;

@@ -35,6 +35,10 @@ namespace Mikrotik_Administrador.Catalogos
             dtpFecha.Value = Suspension.Fecha ?? DateTime.Now;
             txtNota.Text = Suspension.Nota;
             cbFecha.Checked = Suspension.Fecha == null ? false: true;
+            if (cbFecha.Checked)
+                dtpFecha.Enabled = true;
+            else
+                dtpFecha.Enabled = false;
             if (SuspensionporExcel != null)
                 btnGuardar.Visible = false;
         }
@@ -51,7 +55,16 @@ namespace Mikrotik_Administrador.Catalogos
                 IdUsuario = IdResponsable,
                 IdUsuarioM = IdUsuarioM,
             };
-            var Suspension = obj.SaveSuspension(sus);
+            var Suspension = obj.SaveSuspension(sus).Result;
+            if(Suspension > 0)
+            {
+                MessageBox.Show("Registro guardado correctamente", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                this.Close();
+            }
+            else
+            {
+                MessageBox.Show("Ocurrió un error al guardar el registro", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void cbFecha_CheckedChanged(object sender, EventArgs e)
