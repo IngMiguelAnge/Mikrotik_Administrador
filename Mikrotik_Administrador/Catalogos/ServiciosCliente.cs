@@ -399,7 +399,7 @@ namespace Mikrotik_Administrador
                     }
                     TiempoDefinido TD = new TiempoDefinido();
                     TD.Id = 0;
-                    TD.IdUsuarioM = objUsuario.Id;
+                    TD.IdUsuarioM = Id;
                     TD.ShowDialog();
                     if (TD.DialogResult == DialogResult.OK)
                     {
