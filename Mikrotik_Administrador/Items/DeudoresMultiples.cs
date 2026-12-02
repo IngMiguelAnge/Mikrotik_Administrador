@@ -155,12 +155,18 @@ namespace Mikrotik_Administrador.Items
                         }
                         else
                         {
-                           ListDeudores.Where(x=> x.Id == Existe.Id).FirstOrDefault().Nota = nota.Trim() != string.Empty ?
-                                 ListDeudores.Where(x => x.Id == Existe.Id).FirstOrDefault().Nota + Environment.NewLine + nota: string.Empty;
+                            if (ListDeuda.Where(x => x.IdDeudor == Existe.Id && x.Year == anio).ToList().Count() > 0)
+                            {
+                                continue;
+                            }
+                            if (nota.Trim() != string.Empty)
+                            {
+                                ListDeudores.Where(x => x.Id == Existe.Id).FirstOrDefault().Nota += Environment.NewLine + nota.Trim();
+                            }
                             IdDeudorNuevo = Existe.Id;
                         }
-                            // 2. Iterar sobre las columnas de los meses (Enero a Diciembre empiezan a partir de la columna D / índice 4)
-                            int IdDeuda = 1;
+                        // 2. Iterar sobre las columnas de los meses (Enero a Diciembre empiezan a partir de la columna D / índice 4)
+                        int IdDeuda = 1;
                         for (int i = 0; i < mesesAnio.Length; i++)
                         {
                             int numeroColumna = 6 + i;
@@ -183,7 +189,7 @@ namespace Mikrotik_Administrador.Items
                                 }
                             }
                         }
-               
+
                     }
                 }
                 CargarTablaDeudores();
