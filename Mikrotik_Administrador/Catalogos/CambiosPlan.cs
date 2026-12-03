@@ -385,11 +385,6 @@ namespace Mikrotik_Administrador.Catalogos
                         MessageBox.Show("Este cambio solo tiene permitido ser cancelado, por que aun no inicia.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
-                    //if ((pr.SePrograma == "Cancelado" && EstatusActual == "Completado")
-                    //    || (pr.SePrograma == "Completado" && EstatusActual == "Cancelado"))
-                    //{
-                    //    goto Fin;
-                    //}
                     if (FechaFinCambio < DateTime.Now && pr.SePrograma == "Ejecutando")
                     {
                         MessageBox.Show("Este cambio ya termino, no se puede cambiar a estado Ejecutando.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);

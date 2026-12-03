@@ -185,83 +185,17 @@ namespace Mikrotik_Administrador
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
-            DataGridViewButtonColumn btnInstalacion = new DataGridViewButtonColumn
+            DataGridViewButtonColumn btnOpciones = new DataGridViewButtonColumn
             {
-                Name = "btnInstalacion",
+                Name = "btnOpciones",
                 HeaderText = "Acción",
-                Text = "Instalaciónes",
+                Text = "Opciones",
                 UseColumnTextForButtonValue = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
                 FlatStyle = FlatStyle.Flat,
                 DefaultCellStyle = estiloBotones
             };
-            DGVServicios.Columns.Add(btnInstalacion);
-            DataGridViewButtonColumn btnSuspensiones = new DataGridViewButtonColumn
-            {
-                Name = "btnSuspensiones",
-                HeaderText = "Acción",
-                Text = "Suspensiones",
-                UseColumnTextForButtonValue = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                FlatStyle = FlatStyle.Flat,
-                DefaultCellStyle = estiloBotones
-            };
-            DGVServicios.Columns.Add(btnSuspensiones);
-            DataGridViewButtonColumn btnExtras = new DataGridViewButtonColumn
-            {
-                Name = "btnExtras",
-                HeaderText = "Acción",
-                Text = "Extras",
-                UseColumnTextForButtonValue = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                FlatStyle = FlatStyle.Flat,
-                DefaultCellStyle = estiloBotones
-            };
-            DGVServicios.Columns.Add(btnExtras);
-            DataGridViewButtonColumn btnCommentPass = new DataGridViewButtonColumn
-            {
-                Name = "btnCommentPass",
-                HeaderText = "Acción",
-                Text = "Comment/Password",
-                UseColumnTextForButtonValue = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                FlatStyle = FlatStyle.Flat,
-                DefaultCellStyle = estiloBotones
-            };
-            DGVServicios.Columns.Add(btnCommentPass);
-            DataGridViewButtonColumn btnCambio = new DataGridViewButtonColumn
-            {
-                Name = "btnCambio",
-                HeaderText = "Acción",
-                Text = "Nuevo cambio",
-                UseColumnTextForButtonValue = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                FlatStyle = FlatStyle.Flat,
-                DefaultCellStyle = estiloBotones
-            };
-            DGVServicios.Columns.Add(btnCambio);
-            DataGridViewButtonColumn btnUbicacion = new DataGridViewButtonColumn
-            {
-                Name = "btnUbicacion",
-                HeaderText = "Acción",
-                Text = "Ubicación",
-                UseColumnTextForButtonValue = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                FlatStyle = FlatStyle.Flat,
-                DefaultCellStyle = estiloBotones
-            };
-            DGVServicios.Columns.Add(btnUbicacion);
-            DataGridViewButtonColumn BtnEstatus = new DataGridViewButtonColumn
-            {
-                Name = "btnEstatus",
-                HeaderText = "Acción",
-                Text = "Cambio Estatus",
-                UseColumnTextForButtonValue = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                FlatStyle = FlatStyle.Flat,
-                DefaultCellStyle = estiloBotones
-            };
-            DGVServicios.Columns.Add(BtnEstatus);
+            DGVServicios.Columns.Add(btnOpciones);
             DGVServicios.AllowUserToAddRows = false;
         }
         public void BuscarServicios()
@@ -318,137 +252,138 @@ namespace Mikrotik_Administrador
             objUsuario.Usuario = (string)DGVServicios.Rows[e.RowIndex].Cells["Usuario"].Value;
             objUsuario.Estatus = (string)DGVServicios.Rows[e.RowIndex].Cells["Estatus"].Value;
             objUsuario.Tipo = (string)DGVServicios.Rows[e.RowIndex].Cells["Tipo"].Value;
-
+            string IPAddress = (string)DGVServicios.Rows[e.RowIndex].Cells["Address"].Value;
             switch (DGVServicios.Columns[e.ColumnIndex].Name)
             {
-                case "btnSuspensiones":
-                    Suspensiones sus = new Suspensiones();
-                    sus.IdUsuarioM = Id;
-                    sus.IdResponsable = IdResponsable;
-                    sus.ShowDialog();
-                    break;
-                case "btnInstalacion":
-                    Instalaciones inst = new Instalaciones();
-                    inst.IdUsuarioM = Id;
-                    inst.IP = (string)DGVServicios.Rows[e.RowIndex].Cells["Address"].Value;
-                    inst.ShowDialog();
-                    break;
-                case "btnExtras":
-                    Extras ext = new Extras();
-                    ext.IdUsuarioM = Id;
-                    ext.IdResponsable = IdResponsable;
-                    ext.Ocultar = false;
-                    ext.ShowDialog();
-                    break;
-                case "btnCommentPass":
-                    AppRepository objcp = new AppRepository();
-                    if (mikrotik != null)
+                case "btnOpciones":
+                    Programar pr = new Programar();
+                    pr.Buscar = "ServiciosCliente";
+                    pr.ShowDialog();
+                    switch(pr.SePrograma)
                     {
-                        await Task.Run(() => mikrotik.Close());
-                        mikrotik = null;
-                    }
-                    MikrotikModel mikro = new MikrotikModel();
-                    mikro = objcp.GetMikrotikById(objUsuario.IdMikrotik).Result;
-                    if (mikro.Estatus == false)
-                    {
-                        MessageBox.Show("El Mikrotik " + mikro.Nombre + " está desactivado, por favor activelo para continuar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        return;
-                    }
-                    mikrotik = new MK(mikro.IP, Convert.ToInt32(mikro.Port));
+                        case "Suspensiones":
+                            Suspensiones sus = new Suspensiones();
+                            sus.IdUsuarioM = Id;
+                            sus.IdResponsable = IdResponsable;
+                            sus.ShowDialog();
+                            break;
+                        case "Instalaciones":
+                            Instalaciones inst = new Instalaciones();
+                            inst.IdUsuarioM = Id;
+                            inst.IP = IPAddress;
+                            inst.ShowDialog();
+                            break;
+                        case "Extras":
+                            Extras ext = new Extras();
+                            ext.IdUsuarioM = Id;
+                            ext.IdResponsable = IdResponsable;
+                            ext.Ocultar = false;
+                            ext.ShowDialog();
+                            break;
+                        case "Cambios":
+                            TiempoDefinido TD = new TiempoDefinido();
+                            TD.Id = 0;
+                            TD.IdUsuarioM = Id;
+                            TD.ShowDialog();
+                            if (TD.DialogResult == DialogResult.OK)
+                            {
+                                AppRepository obj = new AppRepository();
+                                var mensualidadAfectadas = await obj.GetMensualidadesAfectadas(objUsuario.Id, TD.FechaInicio, TD.FechaFin);
+                                foreach (var mens in mensualidadAfectadas)
+                                {
+                                    // Para CADA mensualidad afectada (ej. su propio FechaInicio y FechaLimite), 
+                                    // recalculamos sus tramos limpios
+                                    var tramosCalculados = await CalcularTramosMensualidadAsync(objUsuario.Id, mens.FechaInicio, mens.FechaLimite);
 
-                    bool login = await Task.Run(() =>
-                    {
-                        return mikrotik.ConectarYLogin(mikro.Usuario, mikro.Password);
-                    });
-                    if (login == false)
-                    {
-                        MessageBox.Show("Error en conexión, revisar que el firewall y nat no esten bloqueando los puertos", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        return;
-                    }
-                    if (objUsuario.Tipo == "Antena")
-                    {
-                        var listacomments = await Task.Run(() => objcp.GetCommentsbyIdMikrotik(objUsuario.IdMikrotik));
-                        if (listacomments.Where(x => x.Estatus == "Activo").ToList().Count == 0)
-                        {
-                            MessageBox.Show("No se encontraron commments activos en el mikrotik seleccionado", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return;
-                        }
-                        Programar pr = new Programar();
-                        pr.listComments = listacomments.Where(x => x.Estatus == "Activo").ToList();
-                        pr.ShowDialog();
-                        if (pr.SePrograma == string.Empty)
-                        {
-                            MessageBox.Show("No se selecciono un comment para el servicio a restaurar, favor de seleccionar uno.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return;
-                        }
-                        var Result1 = mikrotik.ActualizalistdeQueue(objUsuario.IdInterno, pr.SePrograma);
-                    }
-                    else
-                    {
-                        PasswordFibra pf = new PasswordFibra();
-                        pf.ShowDialog();
-                        var Result1 = mikrotik.CambiarPasswordFibra(objUsuario.IdInterno, pf.Password);
-                    }
-                    MessageBox.Show("Cambio realizado.", "Cambio", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    break;
-                case "btnCambio":
-                    if (Estatus == "Eliminado")
-                    {
-                        MessageBox.Show("Este servicio se encuentra ya eliminado.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        return;
-                    }
-                    TiempoDefinido TD = new TiempoDefinido();
-                    TD.Id = 0;
-                    TD.IdUsuarioM = Id;
-                    TD.ShowDialog();
-                    if (TD.DialogResult == DialogResult.OK)
-                    {
-                        AppRepository obj = new AppRepository();
-                        var mensualidadAfectadas = await obj.GetMensualidadesAfectadas(objUsuario.Id, TD.FechaInicio, TD.FechaFin);
-                        foreach (var mens in mensualidadAfectadas)
-                        {
-                            // Para CADA mensualidad afectada (ej. su propio FechaInicio y FechaLimite), 
-                            // recalculamos sus tramos limpios
-                            var tramosCalculados = await CalcularTramosMensualidadAsync(objUsuario.Id, mens.FechaInicio, mens.FechaLimite);
+                                    // Sumamos el costo total de los tramos que cayeron dentro de esta mensualidad
+                                    decimal costoTotalMensualidad = tramosCalculados.Sum(t => t.Costo);
 
-                            // Sumamos el costo total de los tramos que cayeron dentro de esta mensualidad
-                            decimal costoTotalMensualidad = tramosCalculados.Sum(t => t.Costo);
+                                    // Actualizamos el costo final de ESTA mensualidad en la base de datos
+                                    mens.Mensualidad = costoTotalMensualidad;
+                                    await obj.SaveMensualidad(mens);
+                                }
+                                BuscarServicios();
+                            }
+                            break;
+                        case "Domicilio":                          
+                            Ubicacion u = new Ubicacion();
+                            u.IdUsuario = Id;
+                            u.IdMikrotik = objUsuario.IdMikrotik;
+                            u.Show();
+                            break;
+                        case "Editar":
 
-                            // Actualizamos el costo final de ESTA mensualidad en la base de datos
-                            mens.Mensualidad = costoTotalMensualidad;
-                            await obj.SaveMensualidad(mens);
-                        }
-                        BuscarServicios();
+                            break;
                     }
                     break;
-                case "btnUbicacion":
-                    var IdMikrotik = DGVServicios.Rows[e.RowIndex].Cells["IdMikrotik"].Value;
+                //case "btnCommentPass":
+                //    AppRepository objcp = new AppRepository();
+                //    if (mikrotik != null)
+                //    {
+                //        await Task.Run(() => mikrotik.Close());
+                //        mikrotik = null;
+                //    }
+                //    MikrotikModel mikro = new MikrotikModel();
+                //    mikro = objcp.GetMikrotikById(objUsuario.IdMikrotik).Result;
+                //    if (mikro.Estatus == false)
+                //    {
+                //        MessageBox.Show("El Mikrotik " + mikro.Nombre + " está desactivado, por favor activelo para continuar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                //        return;
+                //    }
+                //    mikrotik = new MK(mikro.IP, Convert.ToInt32(mikro.Port));
 
-                    Ubicacion u = new Ubicacion();
-                    u.IdUsuario = Id;
-                    u.IdMikrotik = Convert.ToInt32(IdMikrotik);
-                    u.Show();
-                    break;
-                case "btnEstatus":
-                    if (Estatus == "Eliminado")
-                    {
-                        MessageBox.Show("Este servicio se encuentra ya eliminado.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        return;
-                    }
-                    AppRepository objM = new AppRepository();
-                    var list = objM.GetExistMensualidadesbyUserM(Id).Result;
-                    if (list == null || list.Count() <= 0)
-                    {
-                        IniciarPagos ini = new IniciarPagos();
-                        ini.IdMensualidad = 0;
-                        ini.IdUsuarioM = Id;
-                        ini.IdResponsable = IdResponsable;
-                        if (ini.ShowDialog() != DialogResult.OK)
-                        { return; }
-                    }
+                //    bool login = await Task.Run(() =>
+                //    {
+                //        return mikrotik.ConectarYLogin(mikro.Usuario, mikro.Password);
+                //    });
+                //    if (login == false)
+                //    {
+                //        MessageBox.Show("Error en conexión, revisar que el firewall y nat no esten bloqueando los puertos", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                //        return;
+                //    }
+                //    if (objUsuario.Tipo == "Antena")
+                //    {
+                //        var listacomments = await Task.Run(() => objcp.GetCommentsbyIdMikrotik(objUsuario.IdMikrotik));
+                //        if (listacomments.Where(x => x.Estatus == "Activo").ToList().Count == 0)
+                //        {
+                //            MessageBox.Show("No se encontraron commments activos en el mikrotik seleccionado", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                //            return;
+                //        }
+                //        Programar pr = new Programar();
+                //        pr.listComments = listacomments.Where(x => x.Estatus == "Activo").ToList();
+                //        pr.ShowDialog();
+                //        if (pr.SePrograma == string.Empty)
+                //        {
+                //            MessageBox.Show("No se selecciono un comment para el servicio a restaurar, favor de seleccionar uno.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                //            return;
+                //        }
+                //        var Result1 = mikrotik.ActualizalistdeQueue(objUsuario.IdInterno, pr.SePrograma);
+                //    }
+                //    else
+                //    {
+                //        PasswordFibra pf = new PasswordFibra();
+                //        pf.ShowDialog();
+                //        var Result1 = mikrotik.CambiarPasswordFibra(objUsuario.IdInterno, pf.Password);
+                //    }
+                //    MessageBox.Show("Cambio realizado.", "Cambio", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                //    break;
+              
+               
+                //case "btnEstatus":
+                //    AppRepository objM = new AppRepository();
+                //    var list = objM.GetExistMensualidadesbyUserM(Id).Result;
+                //    if (list == null || list.Count() <= 0)
+                //    {
+                //        IniciarPagos ini = new IniciarPagos();
+                //        ini.IdMensualidad = 0;
+                //        ini.IdUsuarioM = Id;
+                //        ini.IdResponsable = IdResponsable;
+                //        if (ini.ShowDialog() != DialogResult.OK)
+                //        { return; }
+                //    }
 
-                    await CambiarEstatus(objUsuario);
-                    break;
+                //    await CambiarEstatus(objUsuario);
+                //    break;
 
             }
         }
