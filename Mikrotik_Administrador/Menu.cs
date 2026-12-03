@@ -301,7 +301,7 @@ namespace Mikrotik_Administrador
         private void btnExcel_Click(object sender, EventArgs e)
         {
             Programar pr = new Programar();
-            pr.Excel = "Buscar";
+            pr.Buscar = "Excel";
             if (pr.ShowDialog() == DialogResult.OK)
             {
                 switch (pr.SePrograma)

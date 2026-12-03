@@ -902,6 +902,7 @@
     <Content Include="Imagenes\pdf.png" />
     <Content Include="Imagenes\plan.png" />
     <Content Include="Imagenes\server.png" />
+    <Content Include="Imagenes\stop.png" />
     <Content Include="Imagenes\user.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

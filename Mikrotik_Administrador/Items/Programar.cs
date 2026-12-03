@@ -15,7 +15,7 @@ namespace Mikrotik_Administrador.Items
     {
         public List<ListCommentsModel> listComments { get; set; }
         public string SePrograma {  get; set; }
-        public string Excel { get; set; } = string.Empty;
+        public string Buscar { get; set; } = string.Empty;
         public Programar()
         {
             InitializeComponent();
@@ -32,13 +32,27 @@ namespace Mikrotik_Administrador.Items
                 CBAccion.ValueMember = "Id";      // El dato que procesas por DETRÁS
                 CBAccion.DataSource = listComments.ToList();
             }
-            if (Excel != string.Empty)
+            if (Buscar == "Excel")
             {
                 CBAccion.Items.Clear();
                 CBAccion.Items.Add("Seleccione");
                 CBAccion.Items.Add("Mensualidades");
                 CBAccion.Items.Add("Deudores");
                 CBAccion.Items.Add("Cajas");
+            }
+            if (Buscar == "ServiciosCliente")
+            {
+                CBAccion.Items.Clear();
+                CBAccion.Items.Add("Seleccione");
+                CBAccion.Items.Add("Editar");//--falta
+                CBAccion.Items.Add("Suspensiones");
+                CBAccion.Items.Add("Instalaciones");
+                CBAccion.Items.Add("Extras");
+                CBAccion.Items.Add("Cambios");
+                CBAccion.Items.Add("Domicilio");
+                CBAccion.Items.Add("Activar/Reactivar");//--falta
+                CBAccion.Items.Add("Desactivar");//--falta
+                CBAccion.Items.Add("Eliminar");//--falta
             }
             CBAccion.SelectedIndex = 0;
         }
