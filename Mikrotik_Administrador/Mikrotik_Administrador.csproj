@@ -411,6 +411,12 @@
     <Compile Include="Items\PagarDeudores.Designer.cs">
       <DependentUpon>PagarDeudores.cs</DependentUpon>
     </Compile>
+    <Compile Include="Items\Servicio.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Items\Servicio.Designer.cs">
+      <DependentUpon>Servicio.cs</DependentUpon>
+    </Compile>
     <Compile Include="Model\DescripcionExtrasModel.cs" />
     <Compile Include="Model\DescripcionMensualidadesModel.cs" />
     <Compile Include="Model\ExtrasDeudorModel.cs" />
@@ -567,6 +573,7 @@
     <Compile Include="Model\ListSuspensionesModel.cs" />
     <Compile Include="Model\ListTiposUsuarioModel.cs" />
     <Compile Include="Model\ProrrogaModel.cs" />
+    <Compile Include="Model\ServicioModel.cs" />
     <Compile Include="Model\SuspensionModel.cs" />
     <Compile Include="Model\UbicacionesCercanas.cs" />
     <Compile Include="Model\ListUsuariosModel.cs" />
@@ -780,6 +787,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Items\PagarDeudores.resx">
       <DependentUpon>PagarDeudores.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Items\Servicio.resx">
+      <DependentUpon>Servicio.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Items\VentanaCombo.resx">
       <DependentUpon>VentanaCombo.cs</DependentUpon>

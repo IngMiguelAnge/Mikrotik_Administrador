@@ -4195,6 +4195,36 @@ namespace Mikrotik_Administrador.Data
             }
             return list;
         }
+        public async Task<List<ListUsuariosGeneralModel>> GetUsuariosMikrotiksByIP(string IP, int IdMikrotik, bool IsAntena)
+        {
+            List<ListUsuariosGeneralModel> list = new List<ListUsuariosGeneralModel>();
+            try
+            {
+                using (SqlConnection sql = new SqlConnection(MikrotikConnection))
+                {
+                    using (SqlCommand cmd = new SqlCommand("GetUsuariosMikrotiksByIP", sql))
+                    {
+                        cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                        cmd.Parameters.Add(new SqlParameter("@IP", IP));
+                        cmd.Parameters.Add(new SqlParameter("@IdMikrotik", IdMikrotik));
+                        cmd.Parameters.Add(new SqlParameter("@IsAntena", IsAntena));
+
+                        await sql.OpenAsync().ConfigureAwait(false);
+                        using (var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false))
+                        {
+                            while (await reader.ReadAsync().ConfigureAwait(false))
+                            {
+                                list.Add(MapToUsuariosGeneral(reader));
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+            return list;
+        }
         public async Task<List<ListUsuariosGeneralModel>> GetUsuariosMikrotiksByName2(string Nombre, int IdMikrotik, string Cliente)
         {
             List<ListUsuariosGeneralModel> list = new List<ListUsuariosGeneralModel>();
@@ -4343,7 +4373,7 @@ namespace Mikrotik_Administrador.Data
             };
         }
 
-        public async Task<bool> SaveUsuariosGeneral(UsuariosGeneralModel obj, int IdUsuario)
+        public async Task<bool> SaveUsuariosGeneral(UsuariosGeneralModel obj)
         {
             try
             {
@@ -4359,7 +4389,36 @@ namespace Mikrotik_Administrador.Data
                         cmd.Parameters.Add(new SqlParameter("@IdInterno", obj.IdInterno));
                         cmd.Parameters.Add(new SqlParameter("@Estatus", obj.Estatus));
                         cmd.Parameters.Add(new SqlParameter("@IdPlan", obj.IdPlan));
-                        cmd.Parameters.Add(new SqlParameter("@Responsable", IdUsuario));
+                        await sql.OpenAsync().ConfigureAwait(false);
+                        await cmd.ExecuteNonQueryAsync().ConfigureAwait(false);
+                        return true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+        public async Task<bool> SaveServicio(ServicioModel obj)
+        {
+            try
+            {
+                using (SqlConnection sql = new SqlConnection(MikrotikConnection))
+                {
+                    using (SqlCommand cmd = new SqlCommand("SaveServicio", sql))
+                    {
+                        cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                        cmd.Parameters.Add(new SqlParameter("@Id", obj.Id));
+                        cmd.Parameters.Add(new SqlParameter("@IdInterno", obj.IdInterno));
+                        cmd.Parameters.Add(new SqlParameter("@Nombre", obj.Nombre));
+                        cmd.Parameters.Add(new SqlParameter("@Address", obj.Address));
+                        cmd.Parameters.Add(new SqlParameter("@IdPlan", obj.IdPlan));
+                        cmd.Parameters.Add(new SqlParameter("@IdPlanOriginal", obj.IdPlanOriginal));
+                        cmd.Parameters.Add(new SqlParameter("@IdMikrotik", obj.IdMikrotik));
+                        cmd.Parameters.Add(new SqlParameter("@IdMikrotikOriginal", obj.IdMikrotikOriginal));
+                        cmd.Parameters.Add(new SqlParameter("@Estatus", obj.Estatus));
+
                         await sql.OpenAsync().ConfigureAwait(false);
                         await cmd.ExecuteNonQueryAsync().ConfigureAwait(false);
                         return true;

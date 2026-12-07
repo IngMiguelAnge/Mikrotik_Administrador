@@ -20,7 +20,7 @@ namespace Mikrotik_Administrador.Items
         private bool IsAntenaOriginal;
         private string PassNuevo;
         private string PassOriginal;
-        MK mikrotik;
+        //MK mikrotik;
         public TiempoDefinido()
         {
             InitializeComponent();

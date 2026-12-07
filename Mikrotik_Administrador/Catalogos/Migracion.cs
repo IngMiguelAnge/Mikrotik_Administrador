@@ -331,7 +331,7 @@ namespace Mikrotik_Administrador
                     objuser.Estatus = item.estatus;
                     objuser.Id = 0;
                     objuser.IdPlan = existeplan.Id;
-                    var res = obj.SaveUsuariosGeneral(objuser, IdResponsable).Result;
+                    var res = obj.SaveUsuariosGeneral(objuser).Result;
                     if (res)
                         cantidadExportada++;
                     else

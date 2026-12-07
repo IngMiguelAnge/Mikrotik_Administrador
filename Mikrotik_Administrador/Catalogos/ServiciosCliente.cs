@@ -18,7 +18,7 @@ namespace Mikrotik_Administrador
 {
     public partial class ServiciosCliente : Form
     {
-        MK mikrotik;
+        //MK mikrotik;
         public int IdCliente { get; set; }
         public int IdResponsable { get; set; }
         public string NombreCliente { get; set; }
@@ -245,13 +245,14 @@ namespace Mikrotik_Administrador
             if (e.RowIndex < 0) return;
             int Id = (int)DGVServicios.Rows[e.RowIndex].Cells["Id"].Value;
             string Estatus = (string)DGVServicios.Rows[e.RowIndex].Cells["Estatus"].Value;
-            ListUsuariosGeneralModel objUsuario = new ListUsuariosGeneralModel();
-            objUsuario.Id = Id;
-            objUsuario.IdMikrotik = (int)DGVServicios.Rows[e.RowIndex].Cells["IdMikrotik"].Value;
-            objUsuario.IdInterno = (string)DGVServicios.Rows[e.RowIndex].Cells["IdInterno"].Value;
-            objUsuario.Usuario = (string)DGVServicios.Rows[e.RowIndex].Cells["Usuario"].Value;
-            objUsuario.Estatus = (string)DGVServicios.Rows[e.RowIndex].Cells["Estatus"].Value;
-            objUsuario.Tipo = (string)DGVServicios.Rows[e.RowIndex].Cells["Tipo"].Value;
+            int IdMikrotik = (int)DGVServicios.Rows[e.RowIndex].Cells["IdMikrotik"].Value;
+            //ListUsuariosGeneralModel objUsuario = new ListUsuariosGeneralModel();
+            //objUsuario.Id = Id;
+            //objUsuario.IdMikrotik = 
+            //objUsuario.IdInterno = (string)DGVServicios.Rows[e.RowIndex].Cells["IdInterno"].Value;
+            //objUsuario.Usuario = (string)DGVServicios.Rows[e.RowIndex].Cells["Usuario"].Value;
+            //objUsuario.Estatus = (string)DGVServicios.Rows[e.RowIndex].Cells["Estatus"].Value;
+            //objUsuario.Tipo = 
             string IPAddress = (string)DGVServicios.Rows[e.RowIndex].Cells["Address"].Value;
             switch (DGVServicios.Columns[e.ColumnIndex].Name)
             {
@@ -288,12 +289,12 @@ namespace Mikrotik_Administrador
                             if (TD.DialogResult == DialogResult.OK)
                             {
                                 AppRepository obj = new AppRepository();
-                                var mensualidadAfectadas = await obj.GetMensualidadesAfectadas(objUsuario.Id, TD.FechaInicio, TD.FechaFin);
+                                var mensualidadAfectadas = await obj.GetMensualidadesAfectadas(Id, TD.FechaInicio, TD.FechaFin);
                                 foreach (var mens in mensualidadAfectadas)
                                 {
                                     // Para CADA mensualidad afectada (ej. su propio FechaInicio y FechaLimite), 
                                     // recalculamos sus tramos limpios
-                                    var tramosCalculados = await CalcularTramosMensualidadAsync(objUsuario.Id, mens.FechaInicio, mens.FechaLimite);
+                                    var tramosCalculados = await CalcularTramosMensualidadAsync(Id, mens.FechaInicio, mens.FechaLimite);
 
                                     // Sumamos el costo total de los tramos que cayeron dentro de esta mensualidad
                                     decimal costoTotalMensualidad = tramosCalculados.Sum(t => t.Costo);
@@ -308,11 +309,15 @@ namespace Mikrotik_Administrador
                         case "Domicilio":                          
                             Ubicacion u = new Ubicacion();
                             u.IdUsuario = Id;
-                            u.IdMikrotik = objUsuario.IdMikrotik;
+                            u.IdMikrotik = IdMikrotik;
                             u.Show();
                             break;
                         case "Editar":
-
+                            Servicio servicio = new Servicio();
+                            servicio.Id = Id;
+                            servicio.Tipo = (string)DGVServicios.Rows[e.RowIndex].Cells["Tipo"].Value;
+                            servicio.Show();
+                            BuscarServicios();
                             break;
                     }
                     break;
@@ -387,173 +392,173 @@ namespace Mikrotik_Administrador
 
             }
         }
-        public async Task<bool> ChecarUsuario(ListUsuariosGeneralModel objUsuario)
-        {
-            progressBar1.Style = ProgressBarStyle.Marquee; // La barra empieza a moverse sola
-            progressBar1.MarqueeAnimationSpeed = 30; // Velocidad de la animación
-            AppRepository obj = new AppRepository();
-            try
-            {
-                MikrotikModel mikro = new MikrotikModel();
-                mikro = obj.GetMikrotikById(objUsuario.IdMikrotik).Result;
-                if (mikro.Estatus == false)
-                {
-                    MessageBox.Show("El Mikrotik seleccionado está desactivado, por favor activelo para continuar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return false;
-                }
-                if (mikrotik != null)
-                {
-                    await Task.Run(() => mikrotik.Close());
-                    mikrotik = null;
-                }
-                mikrotik = new MK(mikro.IP, Convert.ToInt32(mikro.Port));
+        //public async Task<bool> ChecarUsuario(ListUsuariosGeneralModel objUsuario)
+        //{
+        //    progressBar1.Style = ProgressBarStyle.Marquee; // La barra empieza a moverse sola
+        //    progressBar1.MarqueeAnimationSpeed = 30; // Velocidad de la animación
+        //    AppRepository obj = new AppRepository();
+        //    try
+        //    {
+        //        MikrotikModel mikro = new MikrotikModel();
+        //        mikro = obj.GetMikrotikById(objUsuario.IdMikrotik).Result;
+        //        if (mikro.Estatus == false)
+        //        {
+        //            MessageBox.Show("El Mikrotik seleccionado está desactivado, por favor activelo para continuar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //            return false;
+        //        }
+        //        if (mikrotik != null)
+        //        {
+        //            await Task.Run(() => mikrotik.Close());
+        //            mikrotik = null;
+        //        }
+        //        mikrotik = new MK(mikro.IP, Convert.ToInt32(mikro.Port));
 
-                bool login = await Task.Run(() =>
-                {
-                    return mikrotik.ConectarYLogin(mikro.Usuario, mikro.Password);
-                });
-                if (login == false)
-                {
-                    MessageBox.Show("Error en conexión, revisar que el firewall y nat no esten bloqueando los puertos", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return false;
-                }
+        //        bool login = await Task.Run(() =>
+        //        {
+        //            return mikrotik.ConectarYLogin(mikro.Usuario, mikro.Password);
+        //        });
+        //        if (login == false)
+        //        {
+        //            MessageBox.Show("Error en conexión, revisar que el firewall y nat no esten bloqueando los puertos", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //            return false;
+        //        }
 
-                if (objUsuario.Tipo == "Antena")
-                {
-                    //Primero revisamos si el servicio aun existe en el mikrotik
-                    string Queue = await Task.Run(() => mikrotik.VerVelocidadQueue(objUsuario.Address));
-                    if (Queue == string.Empty)
-                    {
-                        obj.UpdateEstatusGeneral(objUsuario.Id, "Eliminado", 1).Wait();
+        //        if (objUsuario.Tipo == "Antena")
+        //        {
+        //            //Primero revisamos si el servicio aun existe en el mikrotik
+        //            string Queue = await Task.Run(() => mikrotik.VerVelocidadQueue(objUsuario.Address));
+        //            if (Queue == string.Empty)
+        //            {
+        //                obj.UpdateEstatusGeneral(objUsuario.Id, "Eliminado", 1).Wait();
 
-                        MessageBox.Show("No se encontro el usuario en el Mikrotik seleccionado, es posible que haya sido eliminado previamente.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        BuscarServicios();
-                        return false;
-                    }
-                    return true;
-                }
-                else
-                {
-                    //Primero revisamos si el servicio aun existe en el mikrotik
-                    var lista = await Task.Run(() => mikrotik.VerFibra(objUsuario.Usuario)
-                              .OrderBy(x => x.comment)
-                              .ToList());
-                    if (lista == null || lista.Count == 0)
-                    {
-                        obj.UpdateEstatusGeneral(objUsuario.Id, "Eliminado", 1).Wait();
+        //                MessageBox.Show("No se encontro el usuario en el Mikrotik seleccionado, es posible que haya sido eliminado previamente.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        //                BuscarServicios();
+        //                return false;
+        //            }
+        //            return true;
+        //        }
+        //        else
+        //        {
+        //            //Primero revisamos si el servicio aun existe en el mikrotik
+        //            var lista = await Task.Run(() => mikrotik.VerFibra(objUsuario.Usuario)
+        //                      .OrderBy(x => x.comment)
+        //                      .ToList());
+        //            if (lista == null || lista.Count == 0)
+        //            {
+        //                obj.UpdateEstatusGeneral(objUsuario.Id, "Eliminado", 1).Wait();
 
-                        MessageBox.Show("No se encontro el usuario en el Mikrotik seleccionado, es posible que haya sido eliminado previamente.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        BuscarServicios();
-                        return false;
-                    }
-                    return true;
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return false;
-            }
-            finally
-            {
-                if (mikrotik != null)
-                {
-                    await Task.Run(() => mikrotik.Close());
-                }
-                progressBar1.Style = ProgressBarStyle.Blocks;
-                progressBar1.Value = 0;
-            }
-        }
-        public async Task CambiarEstatus(ListUsuariosGeneralModel objUsuario)
-        {
-            progressBar1.Style = ProgressBarStyle.Marquee; // La barra empieza a moverse sola
-            progressBar1.MarqueeAnimationSpeed = 30; // Velocidad de la animación
-            AppRepository obj = new AppRepository();
-            try
-            {
-                MikrotikModel mikro = new MikrotikModel();
-                mikro = obj.GetMikrotikById(objUsuario.IdMikrotik).Result;
-                if (mikro.Estatus == false)
-                {
-                    MessageBox.Show("El Mikrotik seleccionado está desactivado, por favor activelo para continuar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-                if (mikrotik != null)
-                {
-                    await Task.Run(() => mikrotik.Close());
-                    mikrotik = null;
-                }
-                mikrotik = new MK(mikro.IP, Convert.ToInt32(mikro.Port));
+        //                MessageBox.Show("No se encontro el usuario en el Mikrotik seleccionado, es posible que haya sido eliminado previamente.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        //                BuscarServicios();
+        //                return false;
+        //            }
+        //            return true;
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //        return false;
+        //    }
+        //    finally
+        //    {
+        //        if (mikrotik != null)
+        //        {
+        //            await Task.Run(() => mikrotik.Close());
+        //        }
+        //        progressBar1.Style = ProgressBarStyle.Blocks;
+        //        progressBar1.Value = 0;
+        //    }
+        //}
+        //public async Task CambiarEstatus(ListUsuariosGeneralModel objUsuario)
+        //{
+        //    progressBar1.Style = ProgressBarStyle.Marquee; // La barra empieza a moverse sola
+        //    progressBar1.MarqueeAnimationSpeed = 30; // Velocidad de la animación
+        //    AppRepository obj = new AppRepository();
+        //    try
+        //    {
+        //        MikrotikModel mikro = new MikrotikModel();
+        //        mikro = obj.GetMikrotikById(objUsuario.IdMikrotik).Result;
+        //        if (mikro.Estatus == false)
+        //        {
+        //            MessageBox.Show("El Mikrotik seleccionado está desactivado, por favor activelo para continuar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //            return;
+        //        }
+        //        if (mikrotik != null)
+        //        {
+        //            await Task.Run(() => mikrotik.Close());
+        //            mikrotik = null;
+        //        }
+        //        mikrotik = new MK(mikro.IP, Convert.ToInt32(mikro.Port));
 
-                bool login = await Task.Run(() =>
-                {
-                    return mikrotik.ConectarYLogin(mikro.Usuario, mikro.Password);
-                });
-                if (login == false)
-                {
-                    MessageBox.Show("Error en conexión, revisar que el firewall y nat no esten bloqueando los puertos", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
+        //        bool login = await Task.Run(() =>
+        //        {
+        //            return mikrotik.ConectarYLogin(mikro.Usuario, mikro.Password);
+        //        });
+        //        if (login == false)
+        //        {
+        //            MessageBox.Show("Error en conexión, revisar que el firewall y nat no esten bloqueando los puertos", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //            return;
+        //        }
 
 
-                bool Result1 = false;
-                bool Result2 = false;
-                if (objUsuario.Tipo == "Antena")
-                {
-                    //Primero revisamos si el servicio aun existe en el mikrotik
-                    string Queue = await Task.Run(() => mikrotik.VerVelocidadQueue(objUsuario.Address));
-                    if (Queue == string.Empty)
-                    {
-                        obj.UpdateEstatusGeneral(objUsuario.Id, "Eliminado", 1).Wait();
+        //        bool Result1 = false;
+        //        bool Result2 = false;
+        //        if (objUsuario.Tipo == "Antena")
+        //        {
+        //            //Primero revisamos si el servicio aun existe en el mikrotik
+        //            string Queue = await Task.Run(() => mikrotik.VerVelocidadQueue(objUsuario.Address));
+        //            if (Queue == string.Empty)
+        //            {
+        //                obj.UpdateEstatusGeneral(objUsuario.Id, "Eliminado", 1).Wait();
 
-                        MessageBox.Show("No se encontro el usuario en el Mikrotik seleccionado, es posible que haya sido eliminado previamente.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        BuscarServicios();
-                        return;
-                    }
-                    Result1 = mikrotik.CambiarEstatusAntena(objUsuario.IdInterno, objUsuario.Estatus);
-                    Result2 = mikrotik.CambiarEstatusQueues(objUsuario.Usuario, objUsuario.Estatus);
-                }
-                else
-                {
-                    //Primero revisamos si el servicio aun existe en el mikrotik
-                    var lista = await Task.Run(() => mikrotik.VerFibra(objUsuario.Usuario)
-                              .OrderBy(x => x.comment)
-                              .ToList());
-                    if (lista == null || lista.Count == 0)
-                    {
-                        obj.UpdateEstatusGeneral(objUsuario.Id, "Eliminado", 1).Wait();
+        //                MessageBox.Show("No se encontro el usuario en el Mikrotik seleccionado, es posible que haya sido eliminado previamente.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        //                BuscarServicios();
+        //                return;
+        //            }
+        //            Result1 = mikrotik.CambiarEstatusAntena(objUsuario.IdInterno, objUsuario.Estatus);
+        //            Result2 = mikrotik.CambiarEstatusQueues(objUsuario.Usuario, objUsuario.Estatus);
+        //        }
+        //        else
+        //        {
+        //            //Primero revisamos si el servicio aun existe en el mikrotik
+        //            var lista = await Task.Run(() => mikrotik.VerFibra(objUsuario.Usuario)
+        //                      .OrderBy(x => x.comment)
+        //                      .ToList());
+        //            if (lista == null || lista.Count == 0)
+        //            {
+        //                obj.UpdateEstatusGeneral(objUsuario.Id, "Eliminado", 1).Wait();
 
-                        MessageBox.Show("No se encontro el usuario en el Mikrotik seleccionado, es posible que haya sido eliminado previamente.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        BuscarServicios();
-                        return;
-                    }
-                    Result1 = mikrotik.CambiarEstatusFibra(objUsuario.IdInterno, objUsuario.Estatus);
-                    Result2 = true;
-                }
-                if (Result1 == true && Result2 == true)
-                {
-                    string nuevoEstatus = objUsuario.Estatus == "Activo" ? "Inactivo" : "Activo";
-                    var Res = await obj.UpdateEstatusGeneral(objUsuario.Id, nuevoEstatus, IdResponsable);
-                    BuscarServicios();
-                }
-                else
-                    MessageBox.Show("Error al actualizar el estatus", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //                MessageBox.Show("No se encontro el usuario en el Mikrotik seleccionado, es posible que haya sido eliminado previamente.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        //                BuscarServicios();
+        //                return;
+        //            }
+        //            Result1 = mikrotik.CambiarEstatusFibra(objUsuario.IdInterno, objUsuario.Estatus);
+        //            Result2 = true;
+        //        }
+        //        if (Result1 == true && Result2 == true)
+        //        {
+        //            string nuevoEstatus = objUsuario.Estatus == "Activo" ? "Inactivo" : "Activo";
+        //            var Res = await obj.UpdateEstatusGeneral(objUsuario.Id, nuevoEstatus, IdResponsable);
+        //            BuscarServicios();
+        //        }
+        //        else
+        //            MessageBox.Show("Error al actualizar el estatus", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            finally
-            {
-                if (mikrotik != null)
-                {
-                    await Task.Run(() => mikrotik.Close());
-                }
-                progressBar1.Style = ProgressBarStyle.Blocks;
-                progressBar1.Value = 0;
-            }
-        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //    }
+        //    finally
+        //    {
+        //        if (mikrotik != null)
+        //        {
+        //            await Task.Run(() => mikrotik.Close());
+        //        }
+        //        progressBar1.Style = ProgressBarStyle.Blocks;
+        //        progressBar1.Value = 0;
+        //    }
+        //}
         private void btnNuevo_Click(object sender, EventArgs e)
         {
             PreregistroCliente m = new PreregistroCliente();

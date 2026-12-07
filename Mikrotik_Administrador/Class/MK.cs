@@ -223,18 +223,78 @@ namespace Mikrotik_Administrador.Class
                 return false;
             }
         }
-        public bool ActualizalistdeQueue(string id, string comment)
+        public bool Actualizarlistdefirewall(string id, string list)
+        {
+            try
+            {
+                Send("/ip/firewall/address-list/set");
+                // 2. Especificas el ID único del registro que quieres mover/cambiar de lista
+                Send("=.id="+ id);
+
+                // 3. Envías la propiedad 'list' con el nuevo nombre de la lista y el 'true' para ejecutar
+                Send("=list="+ list, true);
+                // Leemos la respuesta para confirmar que no hubo errores
+                foreach (string row in Read())
+                {
+                    if (row.StartsWith("!trap"))
+                    {
+                        // Si el router devuelve !trap, hubo un error (ej. el nombre no existe)
+                        return false;
+                    }
+                    if (row.StartsWith("!done"))
+                    {
+                        return true; // Éxito
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            return false;
+        }
+        public bool ActualizarAddressdefirewall(string id, string address)
         {
             try
             {
                 Send("/ip/firewall/address-list/set");
 
-
                 // 2. Especificas el ID único del registro que quieres mover/cambiar de lista
-                Send("=.id="+ id);
+                Send("=.id=" + id);
 
                 // 3. Envías la propiedad 'list' con el nuevo nombre de la lista y el 'true' para ejecutar
-                Send("=list="+ comment, true);
+                Send("=address=" + address, true);
+                // Leemos la respuesta para confirmar que no hubo errores
+                foreach (string row in Read())
+                {
+                    if (row.StartsWith("!trap"))
+                    {
+                        // Si el router devuelve !trap, hubo un error (ej. el nombre no existe)
+                        return false;
+                    }
+                    if (row.StartsWith("!done"))
+                    {
+                        return true; // Éxito
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            return false;
+        }
+        public bool ActualizarCommentdefirewall(string id, string comment)
+        {
+            try
+            {
+                Send("/ip/firewall/address-list/set");
+
+                // 2. Especificas el ID único del registro que quieres mover/cambiar de lista
+                Send("=.id=" + id);
+
+                // 3. Envías la propiedad 'list' con el nuevo nombre de la lista y el 'true' para ejecutar
+                Send("=comment=" + comment, true);
                 // Leemos la respuesta para confirmar que no hubo errores
                 foreach (string row in Read())
                 {
@@ -269,6 +329,68 @@ namespace Mikrotik_Administrador.Class
                 // Construimos el string de velocidad, ej: "2M/5M" o "512k/1M"
                 // MikroTik acepta perfectamente los sufijos M y k
                 Send("=max-limit=" + Velocidad, true);
+
+                // Leemos la respuesta para confirmar que no hubo errores
+                foreach (string row in Read())
+                {
+                    if (row.StartsWith("!trap"))
+                    {
+                        // Si el router devuelve !trap, hubo un error (ej. el nombre no existe)
+                        return false;
+                    }
+                    if (row.StartsWith("!done"))
+                    {
+                        return true; // Éxito
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            return false;
+        }
+        public bool ActualizarNombreQueue(string Id, string Name)
+        {
+            try
+            {
+                // El comando 'set' requiere identificar el item, usualmente por su nombre (.id o name)
+                Send("/queue/simple/set");
+
+                // Indicamos cuál queue queremos modificar usando su nombre
+                Send("=.id=" + Id);
+                Send("=name=" + Name, true);
+
+                // Leemos la respuesta para confirmar que no hubo errores
+                foreach (string row in Read())
+                {
+                    if (row.StartsWith("!trap"))
+                    {
+                        // Si el router devuelve !trap, hubo un error (ej. el nombre no existe)
+                        return false;
+                    }
+                    if (row.StartsWith("!done"))
+                    {
+                        return true; // Éxito
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            return false;
+        }
+        public bool ActualizarAddressQueue(string Id, string Address)
+        {
+            try
+            {
+                // El comando 'set' requiere identificar el item, usualmente por su nombre (.id o name)
+                Send("/queue/simple/set");
+
+                // Indicamos cuál queue queremos modificar usando su nombre
+                Send("=.id=" + Id);
+                Send("=address=" + Address, true);
 
                 // Leemos la respuesta para confirmar que no hubo errores
                 foreach (string row in Read())
@@ -1228,30 +1350,6 @@ namespace Mikrotik_Administrador.Class
             }
             catch { return false; }
         }
-        public bool ActualizarUsuarioPPP(string Id, string nombrePerfil, string Velocidad)
-        {
-            try
-            {
-                // Paso 1: Asegurarnos que el perfil existe
-                if (!AsegurarPerfil(nombrePerfil, Velocidad)) return false;
-
-                // Paso 2: Asignar el perfil al Secret del usuario
-                Send("/ppp/secret/set");
-                Send("=.id=" + Id); // Usamos el nombre como ID
-                Send("=profile=" + nombrePerfil, true);
-
-                foreach (string row in Read())
-                {
-                    if (row.StartsWith("!trap")) return false;
-                    if (row.StartsWith("!done")) return true;
-                }
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-            return false;
-        }
         public bool AsegurarPerfil(string nombrePerfil, string velocidad)
         {
             string idEncontrado = string.Empty;
@@ -1892,6 +1990,24 @@ namespace Mikrotik_Administrador.Class
                 return false;
             }
         }
+        public bool CambiarIPFibra(string Id, string IP)
+        {
+            try
+            {
+                Send("/ppp/secret/set");
+                Send("=.id=" + Id);
+                Send("=remote-address=" + IP, true);
+
+                List<string> respuesta = Read();
+
+                // Si el router responde con !trap es que hubo un error (ej: el usuario no existe)
+                return !respuesta.Any(r => r.Contains("!trap"));
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
         public bool CambiarPasswordFibra(string Id, string PasswordFibra)
         {
             try
@@ -1909,6 +2025,51 @@ namespace Mikrotik_Administrador.Class
             {
                 return false;
             }
+        }
+        public bool CambiarPerfilFibra(string Id, string nombrePerfil, string Velocidad)
+        {
+            try
+            {
+                // Paso 1: Asegurarnos que el perfil existe
+                if (!AsegurarPerfil(nombrePerfil, Velocidad)) return false;
+
+                // Paso 2: Asignar el perfil al Secret del usuario
+                Send("/ppp/secret/set");
+                Send("=.id=" + Id); // Usamos el nombre como ID
+                Send("=profile=" + nombrePerfil, true);
+
+                foreach (string row in Read())
+                {
+                    if (row.StartsWith("!trap")) return false;
+                    if (row.StartsWith("!done")) return true;
+                }
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            return false;
+        }
+        public bool CambiarNombreFibra(string Id, string Nombre)
+        {
+            try
+            {
+                // Paso 2: Asignar el perfil al Secret del usuario
+                Send("/ppp/secret/set");
+                Send("=.id=" + Id); // Usamos el nombre como ID
+                Send("=name=" + Nombre, true);
+
+                foreach (string row in Read())
+                {
+                    if (row.StartsWith("!trap")) return false;
+                    if (row.StartsWith("!done")) return true;
+                }
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            return false;
         }
         public string VerIdQueue(string name)
         {

@@ -217,9 +217,11 @@
             // cbReconfirmar
             // 
             this.cbReconfirmar.AutoSize = true;
+            this.cbReconfirmar.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cbReconfirmar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
             this.cbReconfirmar.Location = new System.Drawing.Point(582, 84);
             this.cbReconfirmar.Name = "cbReconfirmar";
-            this.cbReconfirmar.Size = new System.Drawing.Size(227, 29);
+            this.cbReconfirmar.Size = new System.Drawing.Size(240, 29);
             this.cbReconfirmar.TabIndex = 14;
             this.cbReconfirmar.Text = "Reconfirmar eliminación";
             this.cbReconfirmar.UseVisualStyleBackColor = true;

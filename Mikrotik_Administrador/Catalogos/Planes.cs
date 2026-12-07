@@ -255,6 +255,11 @@ namespace Mikrotik_Administrador
                     MA.ShowDialog();
                     break;
                 case "btnCambiarEstatus":
+                    DialogResult resultado = MessageBox.Show("Al desactivar o activar este plan, no afectara a los servicios directamente. ¿Quiere continuar?", "Confirmación", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (resultado == DialogResult.No)
+                    {
+                        return;
+                    }
                     AppRepository obj = new AppRepository();
                     await obj.UpdateEstatusPlan(Id);
                     BuscarPlanes();
