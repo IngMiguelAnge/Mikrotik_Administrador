@@ -196,6 +196,16 @@ namespace Mikrotik_Administrador.Items
             var DatosMikrotik = obj.GetMikrotikById(IdMikrotikSeleccionado).Result;
             string IdInterno = DatosServicio.IdInterno;
             string EstatusActual = DatosServicio.Estatus;
+            if(DatosServicio.Estatus == "Eliminado")
+            {
+                DialogResult resultado = MessageBox.Show("Este servicio se encuentra con estatus eliminado. Solo se afectara al sistema y no al mikrotik ¿Quiere continuar?", "Confirmación", MessageBoxButtons.YesNo, MessageBoxIcon.Stop);
+                if (resultado == DialogResult.No)
+                {
+                    return;
+                }
+                else
+                    goto Continuar;
+            }
             if (mikrotik != null)
             {
                 await Task.Run(() => mikrotik.Close());
@@ -216,12 +226,48 @@ namespace Mikrotik_Administrador.Items
             {
                 List<Antenas> ExisteEnAntenas = new List<Antenas>();
                 ExisteEnAntenas = mikrotik.VerAntenasbyComment(txtNombreServicio.Text.Trim());
+                
                 if (ExisteEnAntenas.Count() <= 0)
                 {
                     //Entonces esta libre para usar
+                    List<Antenas> ExisteEnAntenasbyIP = new List<Antenas>();
+                    ExisteEnAntenasbyIP = mikrotik.VerAntenasbyAddress(txtIP.Text.Trim());
+                    if (ExisteEnAntenasbyIP.Count() > 0)//No existe en firewall pero si en queue
+                    {
+                        MessageBox.Show(
+                             "Ya se encuentra registrado el ip " + txtIP.Text.Trim() +
+                             ", con otro servicio: " + ExisteEnAntenasbyIP.FirstOrDefault().comment +
+                             " para antena, en el mikrotik " + DatosMikrotik.Nombre + " y no esta informado el sistema favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+                    if(CBCambiar.Checked == false)
+                    {
+                        MessageBox.Show("Favor de seleccionar un comment para el servicio, ya que no se tiene uno asignado.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+                    if(DatosPlan.IsAntena != DatosPlanActual.IsAntena)
+                    {
+
+                    }
+                    mikrotik.CrearSimpleQueue(txtNombreServicio.Text.Trim(), txtIP.Text.Trim(), DatosPlan.Velocidad, txtContraseña.Text.Trim());
+                    mikrotik.AgregarAntena(txtContraseña.Text, txtIP.Text.Trim(), txtNombreServicio.Text.Trim(), DatosServicio.Estatus == "Activo" ? false:true);
+                    ExisteEnAntenas = new List<Antenas>();
+                    ExisteEnAntenas = mikrotik.VerAntenasbyAddress(txtIP.Text.Trim());
+                    IdInterno = ExisteEnAntenas.FirstOrDefault().id;
+                    EstatusActual = ExisteEnAntenas.FirstOrDefault().estatus;
                 }
                 else
                 {
+                    List<Antenas> ExisteEnAntenasbyIP = new List<Antenas>();
+                    ExisteEnAntenasbyIP = mikrotik.VerAntenasbyAddress(txtIP.Text.Trim());
+                    if (ExisteEnAntenasbyIP.Count() > 0 && ExisteEnAntenasbyIP.FirstOrDefault().comment != txtNombreServicio.Text.Trim())//No existe en firewall pero si en queue
+                    {
+                        MessageBox.Show(
+                             "Ya se encuentra registrado el ip " + txtIP.Text.Trim() +
+                             ", con otro servicio: " + ExisteEnAntenasbyIP.FirstOrDefault().comment +
+                             " para antena, en el mikrotik " + DatosMikrotik.Nombre + " y no esta informado el sistema favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
                     //Si existes en antena solo actualizaremos datos que sean necesario
                     var Address = ExisteEnAntenas.FirstOrDefault().address;
                     var Velocidad = ExisteEnAntenas.FirstOrDefault().velocidad;
@@ -256,12 +302,36 @@ namespace Mikrotik_Administrador.Items
                 if (ExisteEnFibra.Count() <= 0)
                 {
                     //Entonces esta libre para usar
+                    List<Fibra> ExisteEnFibrasbyIP = new List<Fibra>();
+                    ExisteEnFibrasbyIP = mikrotik.VerFibrabyAddress(txtIP.Text.Trim());
+                    if (ExisteEnFibrasbyIP.Count() > 0)//No existe en firewall pero si en queue
+                    {
+                        MessageBox.Show(
+                             "Ya se encuentra registrado el ip " + txtIP.Text.Trim() +
+                             ", con otro servicio: " + ExisteEnFibrasbyIP.FirstOrDefault().comment +
+                             " para fibra, en el mikrotik " + DatosMikrotik.Nombre + " y no esta informado el sistema favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+                    IdInterno = mikrotik.CrearFibra(txtNombreServicio.Text, txtIP.Text.Trim(), DatosPlan.Nombre, txtContraseña.Text == string.Empty ? "1234": txtContraseña.Text.Trim());
+                    mikrotik.CambiarEstatusFibra(IdInterno, "Activo");
+                    EstatusActual = "Inactivo";
                 }
                 else
                 {
+                    List<Fibra> ExisteEnFibrasbyIP = new List<Fibra> ();
+                    ExisteEnFibrasbyIP = mikrotik.VerFibrabyAddress(txtIP.Text.Trim());
+                    if (ExisteEnFibrasbyIP.Count() > 0 && ExisteEnFibrasbyIP.FirstOrDefault().comment != txtNombreServicio.Text.Trim())//No existe en firewall pero si en queue
+                    {
+                        MessageBox.Show(
+                             "Ya se encuentra registrado el ip " + txtIP.Text.Trim() +
+                             ", con otro servicio: " + ExisteEnFibrasbyIP.FirstOrDefault().comment +
+                             " para fibra, en el mikrotik " + DatosMikrotik.Nombre + " y no esta informado el sistema favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
                     //Existe en fibra , entonces actualizamos los datos que sean necesario
                     var IdFibra = ExisteEnFibra.FirstOrDefault().id;
                     IdInterno = IdFibra;
+                    EstatusActual = ExisteEnFibra.FirstOrDefault().estatus;
                     var Address = ExisteEnFibra.FirstOrDefault().address;
                     var Velocidad = ExisteEnFibra.FirstOrDefault().velocidad;
                     if (Address == string.Empty || Velocidad == string.Empty)
@@ -286,23 +356,27 @@ namespace Mikrotik_Administrador.Items
             if(DatosServicio.IdMikrotik != IdMikrotikSeleccionado ||
                 DatosPlanActual.IsAntena != DatosPlan.IsAntena)
             {
-                //Si el mikrotik es diferente, entonces eliminamos el servicio del mikrotik original
-                var DatosMikrotikOriginal = obj.GetMikrotikById(DatosServicio.IdMikrotik).Result;
-                if (mikrotik != null)
+                if(DatosServicio.IdMikrotik != IdMikrotikSeleccionado)
                 {
-                    await Task.Run(() => mikrotik.Close());
-                    mikrotik = null;
+                    //Si el mikrotik es diferente, entonces eliminamos el servicio del mikrotik original
+                    var DatosMikrotikOriginal = obj.GetMikrotikById(DatosServicio.IdMikrotik).Result;
+                    if (mikrotik != null)
+                    {
+                        await Task.Run(() => mikrotik.Close());
+                        mikrotik = null;
+                    }
+                    mikrotik = new MK(DatosMikrotikOriginal.IP, Convert.ToInt32(DatosMikrotikOriginal.Port));
+                    bool loginOriginal = await Task.Run(() =>
+                    {
+                        return mikrotik.ConectarYLogin(DatosMikrotikOriginal.Usuario, DatosMikrotikOriginal.Password);
+                    });
+                    if (loginOriginal == false)
+                    {
+                        MessageBox.Show("Error en conexión, revisar que el firewall y nat no esten bloqueando los puertos, en el mikrotik " + DatosMikrotikOriginal.Nombre, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
                 }
-                mikrotik = new MK(DatosMikrotikOriginal.IP, Convert.ToInt32(DatosMikrotikOriginal.Port));
-                bool loginOriginal = await Task.Run(() =>
-                {
-                    return mikrotik.ConectarYLogin(DatosMikrotikOriginal.Usuario, DatosMikrotikOriginal.Password);
-                });
-                if (loginOriginal == false)
-                {
-                    MessageBox.Show("Error en conexión, revisar que el firewall y nat no esten bloqueando los puertos, en el mikrotik " + DatosMikrotikOriginal.Nombre, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
+                
                 if (DatosPlan.IsAntena)
                 {
                     mikrotik.CambiarEstatusAntena(DatosServicio.IdInterno, "Activo");
@@ -313,6 +387,7 @@ namespace Mikrotik_Administrador.Items
                     mikrotik.CambiarEstatusFibra(DatosServicio.IdInterno, "Activo");
                 }
             }
+        Continuar:
             ServicioModel usuario = new ServicioModel();
             usuario.Id = Id;
             usuario.IdInterno = IdInterno;
