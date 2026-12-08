@@ -393,9 +393,9 @@ namespace Mikrotik_Administrador.Items
                         if(ExisteEnAntenas.Count() > 0)
                         {
                             await mikrotik.EliminarAntena(ExisteEnAntenas.FirstOrDefault().id);
-                            await mikrotik.EliminarAntenabyTarjet(ExisteEnAntenas.FirstOrDefault().address);
+                            //await mikrotik.EliminarAntenabyTarjet(ExisteEnAntenas.FirstOrDefault().address);
                             await mikrotik.EliminarQueuePorNombre(ExisteEnAntenas.FirstOrDefault().comment);
-                            await mikrotik.EliminarQueuePorTarjet(ExisteEnAntenas.FirstOrDefault().address);
+                            //await mikrotik.EliminarQueuePorTarjet(ExisteEnAntenas.FirstOrDefault().address);
                         }
                       
                     }
@@ -406,7 +406,7 @@ namespace Mikrotik_Administrador.Items
                         if (ExisteEnFibra.Count() > 0)
                         {
                             await mikrotik.EliminarFibra(ExisteEnFibra.FirstOrDefault().id);
-                            await mikrotik.EliminarFibrabyTarjet(ExisteEnFibra.FirstOrDefault().address);
+                            //await mikrotik.EliminarFibrabyTarjet(ExisteEnFibra.FirstOrDefault().address);
                         }                        
                     }
                 }

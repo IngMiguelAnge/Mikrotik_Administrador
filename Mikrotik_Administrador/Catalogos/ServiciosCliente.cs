@@ -256,6 +256,81 @@ namespace Mikrotik_Administrador
                     pr.ShowDialog();
                     switch (pr.SePrograma)
                     {
+                        case "Eliminar":
+                            DialogResult resultado = MessageBox.Show("Esta por eliminar al servicio, esto afectara directamente al mikrotik, pero quedara registrado en el sistema. ¿Quiere continuar?", "Confirmación", MessageBoxButtons.YesNo, MessageBoxIcon.Stop);
+                            if (resultado == DialogResult.No)
+                            {
+                                return;
+                            }
+                            AppRepository obje = new AppRepository();
+                            var DatosServicioe = obje.GetUsuariosMikrotiksById(Id).Result;
+                            var DatosMikrotikActuale = obje.GetMikrotikById(DatosServicioe.IdPlan).Result;
+                            var DatosPlanActuale = obje.GetPlanById(DatosServicioe.IdPlan).Result;
+                            if (mikrotik != null)
+                            {
+                                await Task.Run(() => mikrotik.Close());
+                                mikrotik = null;
+                            }
+                            mikrotik = new MK(DatosMikrotikActuale.IP, Convert.ToInt32(DatosMikrotikActuale.Port));
+                            bool logine = await Task.Run(() =>
+                            {
+                                return mikrotik.ConectarYLogin(DatosMikrotikActuale.Usuario, DatosMikrotikActuale.Password);
+                            });
+                            if (logine == false)
+                            {
+                                MessageBox.Show("Error en conexión, revisar que el firewall y nat no esten bloqueando " +
+                                    "los puertos, en el mikrotik " + DatosMikrotikActuale.Nombre, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                return;
+                            }
+
+                            string IdInternoe = DatosServicioe.IdInterno;
+                            string EstatusActuale = DatosServicioe.Estatus;
+                            if (DatosPlanActuale.IsAntena)
+                            {
+                                List<Antenas> ExisteEnAntenase = new List<Antenas>();
+                                ExisteEnAntenase = mikrotik.VerAntenasbyComment(DatosServicioe.Nombre);
+                                if (ExisteEnAntenase.Count() > 0)
+                                {
+                                    //Si existe solo hay que desactivarlo
+                                    IdInternoe = ExisteEnAntenase.FirstOrDefault().id;
+                                    EstatusActuale = "Eliminado";
+                                    await mikrotik.EliminarAntena(ExisteEnAntenase.FirstOrDefault().id);
+                                    await mikrotik.EliminarQueuePorNombre(ExisteEnAntenase.FirstOrDefault().comment);
+                                }
+                            }
+                            else
+                            {
+                                List<Fibra> ExisteEnFibrae = new List<Fibra>();
+                                ExisteEnFibrae = mikrotik.VerFibra(DatosServicioe.Nombre.Trim());
+                                if (ExisteEnFibrae.Count() > 0)
+                                {
+                                    //Si existe solo hay que eliminarlo
+                                    IdInternoe = ExisteEnFibrae.FirstOrDefault().id;
+                                    EstatusActuale = "Eliminado";
+                                    await mikrotik.EliminarFibra(ExisteEnFibrae.FirstOrDefault().id);
+                                }
+                            }
+                            ServicioModel usuarioe = new ServicioModel();
+                            usuarioe.Id = Id;
+                            usuarioe.IdInterno = IdInternoe;
+                            usuarioe.Nombre = DatosServicioe.Nombre.Trim();
+                            usuarioe.Address = DatosServicioe.Address.Trim();
+                            usuarioe.IdPlan = DatosServicioe.IdPlan;
+                            usuarioe.IdMikrotik = DatosServicioe.IdMikrotik;
+                            usuarioe.IdPlanOriginal = DatosServicioe.IdPlanOriginal;
+                            usuarioe.IdMikrotikOriginal = DatosServicioe.IdMikrotikOriginal;
+                            usuarioe.Estatus = EstatusActuale;
+                            var re = obje.SaveServicio(usuarioe).Result;
+                            if (re)
+                            {
+                                MessageBox.Show("Servicio actualizado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                                BuscarServicios();
+                            }
+                            else
+                            {
+                                MessageBox.Show("Error al actualizar el servicio, favor de revisar la información.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            }
+                            break;
                         case "Desactivar":
                             AppRepository objd = new AppRepository();
                             var DatosServiciod = objd.GetUsuariosMikrotiksById(Id).Result;
