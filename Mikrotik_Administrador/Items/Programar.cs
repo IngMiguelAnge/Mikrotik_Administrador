@@ -44,15 +44,15 @@ namespace Mikrotik_Administrador.Items
             {
                 CBAccion.Items.Clear();
                 CBAccion.Items.Add("Seleccione");
-                CBAccion.Items.Add("Editar");//--falta
+                CBAccion.Items.Add("Editar");
                 CBAccion.Items.Add("Suspensiones");
                 CBAccion.Items.Add("Instalaciones");
                 CBAccion.Items.Add("Extras");
                 CBAccion.Items.Add("Cambios");
                 CBAccion.Items.Add("Domicilio");
-                CBAccion.Items.Add("Activar/Reactivar");//--falta
-                CBAccion.Items.Add("Desactivar");//--falta
-                CBAccion.Items.Add("Eliminar");//--falta
+                CBAccion.Items.Add("Activar/Reactivar");
+                CBAccion.Items.Add("Desactivar");
+                CBAccion.Items.Add("Eliminar");
             }
             CBAccion.SelectedIndex = 0;
         }
