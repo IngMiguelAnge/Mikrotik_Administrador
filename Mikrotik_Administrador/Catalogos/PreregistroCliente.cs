@@ -646,7 +646,7 @@ namespace Mikrotik_Administrador.Catalogos
                                 Id = 0,
                                 Descripcion = "Ya se encuentra registrado el ip " + IPDisponible + " para antena, en el mikrotik " + txtMikrotik.Text + " y no esta informado el sistema favor de revisar",
                                 Pagina = "PreRegistroCliente",
-                                IdUsuario = 1,
+                                IdUsuario = IdResponsable,
                                 Estatus = true
                             };
                             await obj.SaveHistorialMovimientos(H);
@@ -743,7 +743,7 @@ namespace Mikrotik_Administrador.Catalogos
                                 Id = 0,
                                 Descripcion = "Ya se encuentra registrado el ip " + IPDisponibleFibra + " para fibra, en el mikrotik " + txtMikrotik.Text + " y no esta informado el sistema favor de revisar",
                                 Pagina = "Preregistro Cliente",
-                                IdUsuario = 1,
+                                IdUsuario = IdResponsable,
                                 Estatus = true
                             };
                             await obj.SaveHistorialMovimientos(H);

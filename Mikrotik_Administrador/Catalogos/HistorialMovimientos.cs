@@ -99,7 +99,8 @@ namespace Mikrotik_Administrador.Catalogos
                 HeaderText = "Descripción",
                 DataPropertyName = "Descripcion",
                 ReadOnly = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, // Se expande en el espacio sobrante
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.None, // Mejor control de ancho
+                Width = 200,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
 
@@ -163,6 +164,17 @@ namespace Mikrotik_Administrador.Catalogos
                 DefaultCellStyle = estiloBotones
             };
             dgvHistorial.Columns.Add(btnCambiar);
+            DataGridViewButtonColumn btnVer = new DataGridViewButtonColumn
+            {
+                Name = "btnVer",
+                HeaderText = "Acción",
+                Text = "btnVer",
+                UseColumnTextForButtonValue = true,
+                Width = 130,
+                FlatStyle = FlatStyle.Flat,
+                DefaultCellStyle = estiloBotones
+            };
+            dgvHistorial.Columns.Add(btnVer);
             DataGridViewButtonColumn btnRestaurar = new DataGridViewButtonColumn
             {
                 Name = "btnRestaurar",
@@ -234,6 +246,11 @@ namespace Mikrotik_Administrador.Catalogos
             AppRepository m = new AppRepository();
             switch (dgvHistorial.Columns[e.ColumnIndex].Name)
             {
+                case "btnVer":
+                    VerComentario ver = new VerComentario();
+                    ver.Comentario = (string)dgvHistorial.Rows[e.RowIndex].Cells["Descripcion"].Value;
+                    ver.ShowDialog();
+                    break;
                 case "btnCambiar":
 
                     bool result = m.UpdateEstatusHistorialMovimiento(Id).Result;
@@ -386,6 +403,20 @@ namespace Mikrotik_Administrador.Catalogos
         {
             Urgente = true;
             Buscar();
+        }
+
+        private void dgvHistorial_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            int maxCaracteres = 30;
+
+            if (dgvHistorial.Columns[e.ColumnIndex].Name == "Descripcion" && e.Value is string texto)
+            {
+                if (texto.Length > maxCaracteres)
+                {
+                    e.Value = texto.Substring(0, maxCaracteres) + "...";
+                    e.FormattingApplied = true;
+                }
+            }
         }
     }
 }

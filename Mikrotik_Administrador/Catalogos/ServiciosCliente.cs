@@ -308,6 +308,7 @@ namespace Mikrotik_Administrador
                             break;
                         case "Editar":
                             Servicio servicio = new Servicio();
+                            servicio.IdResponsable = IdResponsable;
                             servicio.Id = Id;
                             servicio.Tipo = (string)DGVServicios.Rows[e.RowIndex].Cells["Tipo"].Value;
                             servicio.Show();
