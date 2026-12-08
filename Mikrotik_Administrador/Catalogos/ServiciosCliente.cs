@@ -18,7 +18,7 @@ namespace Mikrotik_Administrador
 {
     public partial class ServiciosCliente : Form
     {
-        //MK mikrotik;
+        MK mikrotik;
         public int IdCliente { get; set; }
         public int IdResponsable { get; set; }
         public string NombreCliente { get; set; }
@@ -246,7 +246,7 @@ namespace Mikrotik_Administrador
             int Id = (int)DGVServicios.Rows[e.RowIndex].Cells["Id"].Value;
             string Estatus = (string)DGVServicios.Rows[e.RowIndex].Cells["Estatus"].Value;
             int IdMikrotik = (int)DGVServicios.Rows[e.RowIndex].Cells["IdMikrotik"].Value;
-          
+
             string IPAddress = (string)DGVServicios.Rows[e.RowIndex].Cells["Address"].Value;
             switch (DGVServicios.Columns[e.ColumnIndex].Name)
             {
@@ -254,8 +254,156 @@ namespace Mikrotik_Administrador
                     Programar pr = new Programar();
                     pr.Buscar = "ServiciosCliente";
                     pr.ShowDialog();
-                    switch(pr.SePrograma)
+                    switch (pr.SePrograma)
                     {
+                        case "Activar/Reactivar":
+                            AppRepository objM = new AppRepository();
+                            var list = objM.GetExistMensualidadesbyUserM(Id).Result;
+                            if (list == null || list.Count() <= 0)
+                            {
+                                IniciarPagos ini = new IniciarPagos();
+                                ini.IdMensualidad = 0;
+                                ini.IdUsuarioM = Id;
+                                ini.IdResponsable = IdResponsable;
+                                if (ini.ShowDialog() != DialogResult.OK)
+                                { return; }
+                            }
+                            AppRepository objs = new AppRepository();
+                            var DatosServicio = objs.GetUsuariosMikrotiksById(Id).Result;
+                            var DatosMikrotikActual = objs.GetMikrotikById(DatosServicio.IdPlan).Result;
+                            var DatosPlanActual = objs.GetPlanById(DatosServicio.IdPlan).Result;
+                            string Comment = string.Empty;
+                            if (DatosPlanActual.IsAntena)
+                            {
+                                var listacomments = await Task.Run(() => objs.GetCommentsbyIdMikrotik(DatosServicio.IdMikrotik));
+                                if (listacomments.Where(x => x.Estatus == "Activo").ToList().Count == 0)
+                                {
+                                    MessageBox.Show("No se encontraron commments activos en el mikrotik seleccionado", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    return;
+                                }
+                                Programar pro = new Programar();
+                                pro.listComments = listacomments.Where(x => x.Estatus == "Activo").ToList();
+                                pro.ShowDialog();
+                                if (pr.SePrograma == string.Empty)
+                                {
+                                    MessageBox.Show("No se selecciono un comment para el servicio a crear, favor de seleccionar uno.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    return;
+                                }
+                                Comment = pro.SePrograma;
+                            }
+                            if (mikrotik != null)
+                            {
+                                await Task.Run(() => mikrotik.Close());
+                                mikrotik = null;
+                            }
+                            mikrotik = new MK(DatosMikrotikActual.IP, Convert.ToInt32(DatosMikrotikActual.Port));
+                            bool login = await Task.Run(() =>
+                            {
+                                return mikrotik.ConectarYLogin(DatosMikrotikActual.Usuario, DatosMikrotikActual.Password);
+                            });
+                            if (login == false)
+                            {
+                                MessageBox.Show("Error en conexión, revisar que el firewall y nat no esten bloqueando " +
+                                    "los puertos, en el mikrotik " + DatosMikrotikActual.Nombre, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                return;
+                            }
+                            var buscarServicio = objs.GetUsuariosMikrotiksByIP(DatosServicio.Address, DatosServicio.IdMikrotik,
+                            DatosPlanActual.IsAntena).Result.Where(x => x.Estatus != "Eliminado").FirstOrDefault();
+                            if (buscarServicio != null && buscarServicio.Id != Id)
+                            {
+                                MessageBox.Show("La IP del servicio ya existe en el mikrotik seleccionado con el servicio:"
+                                    + buscarServicio.Usuario +
+                                    ", favor de cambiarlo.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                return;
+                            }
+                            string IdInterno = DatosServicio.IdInterno;
+                            string EstatusActual = DatosServicio.Estatus;
+                            if (DatosPlanActual.IsAntena)
+                            {
+                                List<Antenas> ExisteEnAntenas = new List<Antenas>();
+                                ExisteEnAntenas = mikrotik.VerAntenasbyComment(DatosServicio.Nombre);
+                                if (ExisteEnAntenas.Count() <= 0)
+                                {
+                                    //No existe entonces hay que reactivarlo
+                                    List<Antenas> ExisteEnAntenasbyIP = new List<Antenas>();
+                                    ExisteEnAntenasbyIP = mikrotik.VerAntenasbyAddress(DatosServicio.Address);
+                                    if (ExisteEnAntenasbyIP.Count() > 0)//No existe en firewall pero si en queue
+                                    {
+                                        MessageBox.Show(
+                                             "Ya se encuentra registrado el ip " + DatosServicio.Address.Trim() +
+                                             ", con otro servicio: " + ExisteEnAntenasbyIP.FirstOrDefault().comment +
+                                             " para antena, en el mikrotik " + DatosMikrotikActual.Nombre +
+                                             " y no esta informado el sistema favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                        return;
+                                    }
+                                    mikrotik.CrearSimpleQueue(DatosServicio.Nombre.Trim(), DatosServicio.Address.Trim(), DatosPlanActual.Velocidad, Comment.Trim());
+                                    mikrotik.AgregarAntena(Comment.Trim(), DatosServicio.Address.Trim(), DatosServicio.Nombre.Trim(), false);
+                                    ExisteEnAntenas = new List<Antenas>();
+                                    ExisteEnAntenas = mikrotik.VerAntenasbyAddress(DatosServicio.Address.Trim());
+                                    IdInterno = ExisteEnAntenas.FirstOrDefault().id;
+                                    EstatusActual = ExisteEnAntenas.FirstOrDefault().estatus;
+                                }
+                                else
+                                {
+                                    //Si existe solo hay que activarlo
+                                    IdInterno = ExisteEnAntenas.FirstOrDefault().id;
+                                    EstatusActual = "Activo";
+                                    mikrotik.CambiarEstatusAntena(IdInterno, "Activo");
+                                    mikrotik.CambiarEstatusQueues(DatosServicio.Nombre, "Activo");
+                                }
+                            }
+                            else
+                            {
+                                List<Fibra> ExisteEnFibra = new List<Fibra>();
+                                ExisteEnFibra = mikrotik.VerFibra(DatosServicio.Nombre.Trim())
+                                if (ExisteEnFibra.Count() <= 0)
+                                {
+                                    //No existe entonces hay que reactivarlo;
+                                    List<Fibra> ExisteEnFibrasbyIP = new List<Fibra>();
+                                    ExisteEnFibrasbyIP = mikrotik.VerFibrabyAddress(DatosServicio.Address.Trim());
+                                    if (ExisteEnFibrasbyIP.Count() > 0)
+                                    {
+                                        MessageBox.Show(
+                                             "Ya se encuentra registrado el ip " + DatosServicio.Address.Trim() +
+                                             ", con otro servicio: " + ExisteEnFibrasbyIP.FirstOrDefault().comment +
+                                             " para antena, en el mikrotik " + DatosMikrotikActual.Nombre +
+                                             " y no esta informado el sistema favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                        return;
+                                    }
+                                    IdInterno = mikrotik.CrearFibra(DatosServicio.Nombre.Trim(), DatosServicio.Address.Trim(),
+                                        DatosPlanActual.Nombre, "1234");
+                                    mikrotik.CambiarEstatusFibra(IdInterno, "Inactivo");
+                                    EstatusActual = "Activo";
+                                }
+                                else
+                                {
+                                    //Si existe solo hay que activarlo
+                                    IdInterno = ExisteEnFibra.FirstOrDefault().id;
+                                    EstatusActual = "Activo";
+                                    mikrotik.CambiarEstatusFibra(IdInterno, "Inactivo");
+                                }
+                            }
+                            ServicioModel usuario = new ServicioModel();
+                            usuario.Id = Id;
+                            usuario.IdInterno = IdInterno;
+                            usuario.Nombre = DatosServicio.Nombre.Trim();
+                            usuario.Address = DatosServicio.Address.Trim();
+                            usuario.IdPlan = DatosServicio.IdPlan;
+                            usuario.IdMikrotik = DatosServicio.IdMikrotik;
+                            usuario.IdPlanOriginal = DatosServicio.IdPlanOriginal;
+                            usuario.IdMikrotikOriginal = DatosServicio.IdMikrotikOriginal;
+                            usuario.Estatus = EstatusActual;
+                            var r = objs.SaveServicio(usuario).Result;
+                            if (r)
+                            {
+                                MessageBox.Show("Servicio actualizado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                                BuscarServicios();
+                            }
+                            else
+                            {
+                                MessageBox.Show("Error al actualizar el servicio, favor de revisar la información.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            }
+                            break;
                         case "Suspensiones":
                             Suspensiones sus = new Suspensiones();
                             sus.IdUsuarioM = Id;
@@ -300,7 +448,7 @@ namespace Mikrotik_Administrador
                                 BuscarServicios();
                             }
                             break;
-                        case "Domicilio":                          
+                        case "Domicilio":
                             Ubicacion u = new Ubicacion();
                             u.IdUsuario = Id;
                             u.IdMikrotik = IdMikrotik;

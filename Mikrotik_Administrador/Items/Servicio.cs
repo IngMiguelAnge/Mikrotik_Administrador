@@ -210,7 +210,8 @@ namespace Mikrotik_Administrador.Items
                tipoPlanElegido == "Antena" ? true : false).Result.Where(x => x.Estatus != "Eliminado").FirstOrDefault();
             if (buscarServicio != null && buscarServicio.Id != Id)
             {
-                MessageBox.Show("La IP del servicio ya existe en el mikrotik seleccionado, favor de cambiarlo.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("La IP del servicio ya existe en el mikrotik seleccionado, con el servicio:"+
+                   buscarServicio.Usuario +", favor de cambiarlo.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             
@@ -320,7 +321,7 @@ namespace Mikrotik_Administrador.Items
                              " y no esta informado el sistema favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
-                    IdInterno = mikrotik.CrearFibra(txtNombreServicio.Text, txtIP.Text.Trim(), DatosPlanNuevo.Nombre, txtContraseña.Text == string.Empty ? "1234": txtContraseña.Text.Trim());
+                    IdInterno = mikrotik.CrearFibra(txtNombreServicio.Text.Trim(), txtIP.Text.Trim(), DatosPlanNuevo.Nombre, txtContraseña.Text == string.Empty ? "1234": txtContraseña.Text.Trim());
                     mikrotik.CambiarEstatusFibra(IdInterno, "Activo");
                     EstatusActual = "Inactivo";
                 }
