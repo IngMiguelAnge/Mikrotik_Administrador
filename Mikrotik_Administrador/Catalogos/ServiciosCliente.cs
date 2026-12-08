@@ -323,6 +323,22 @@ namespace Mikrotik_Administrador
                             var re = obje.SaveServicio(usuarioe).Result;
                             if (re)
                             {
+                                HistorialMovimientosModel H = new HistorialMovimientosModel
+                                {
+                                    Id = 0,
+                                    Descripcion = "Se elimino el servicio con los datos" +
+                                    Environment.NewLine +
+                                    "Servicio:" + DatosServicioe.Nombre + Environment.NewLine +
+                                    "IP:" + DatosServicioe.Address + Environment.NewLine +
+                                    "Plan:" + DatosPlanActuale.Nombre + Environment.NewLine +
+                                    "Mikrotik:" + DatosMikrotikActuale.Nombre + Environment.NewLine
+                                    ,
+                                    Pagina = "ServiciosCliente",
+                                    IdUsuario = IdResponsable,
+                                    Estatus = false
+                                };
+                                await obje.SaveHistorialMovimientos(H);
+
                                 MessageBox.Show("Servicio actualizado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                                 BuscarServicios();
                             }
@@ -383,11 +399,11 @@ namespace Mikrotik_Administrador
                                 ExisteEnFibrad = mikrotik.VerFibra(DatosServiciod.Nombre.Trim());
                                 if (ExisteEnFibrad.Count() <= 0)
                                 {
-                                        MessageBox.Show(
-                                             "No se encuentra registrado el servicio" + DatosServiciod.Nombre.Trim() +
-                                             " para fibra, en el mikrotik " + DatosMikrotikActuald.Nombre +
-                                             " y no esta informado el sistema favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                        return;
+                                    MessageBox.Show(
+                                         "No se encuentra registrado el servicio" + DatosServiciod.Nombre.Trim() +
+                                         " para fibra, en el mikrotik " + DatosMikrotikActuald.Nombre +
+                                         " y no esta informado el sistema favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    return;
                                 }
                                 else
                                 {
@@ -410,6 +426,22 @@ namespace Mikrotik_Administrador
                             var rd = objd.SaveServicio(usuariod).Result;
                             if (rd)
                             {
+                                HistorialMovimientosModel H = new HistorialMovimientosModel
+                                {
+                                    Id = 0,
+                                    Descripcion = "Se desactivo el servicio con los datos" +
+                                 Environment.NewLine +
+                                 "Servicio:" + DatosServiciod.Nombre + Environment.NewLine +
+                                 "IP:" + DatosServiciod.Address + Environment.NewLine +
+                                 "Plan:" + DatosPlanActuald.Nombre + Environment.NewLine +
+                                 "Mikrotik:" + DatosMikrotikActuald.Nombre + Environment.NewLine
+                                 ,
+                                    Pagina = "ServiciosCliente",
+                                    IdUsuario = IdResponsable,
+                                    Estatus = false
+                                };
+                                await objd.SaveHistorialMovimientos(H);
+
                                 MessageBox.Show("Servicio actualizado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                                 BuscarServicios();
                             }
@@ -557,6 +589,22 @@ namespace Mikrotik_Administrador
                             var r = objs.SaveServicio(usuario).Result;
                             if (r)
                             {
+                                HistorialMovimientosModel H = new HistorialMovimientosModel
+                                {
+                                    Id = 0,
+                                    Descripcion = "Se activo/reactivo el servicio con los datos" +
+                                 Environment.NewLine +
+                                 "Servicio:" + DatosServicio.Nombre + Environment.NewLine +
+                                 "IP:" + DatosServicio.Address + Environment.NewLine +
+                                 "Plan:" + DatosPlanActual.Nombre + Environment.NewLine +
+                                 "Mikrotik:" + DatosMikrotikActual.Nombre + Environment.NewLine
+                                 ,
+                                    Pagina = "ServiciosCliente",
+                                    IdUsuario = IdResponsable,
+                                    Estatus = false
+                                };
+                                await objs.SaveHistorialMovimientos(H);
+
                                 MessageBox.Show("Servicio actualizado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                                 BuscarServicios();
                             }

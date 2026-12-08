@@ -411,42 +411,7 @@ namespace Mikrotik_Administrador.Items
                     }
                 }
             }
-        Continuar:
-            if(DatosServicio.IdMikrotik != IdMikrotikSeleccionado
-                || DatosServicio.IdPlan != IdPlanSeleccionado 
-                || CBCambiar.Checked == true
-                || txtIP.Text.Trim() != DatosServicio.Address
-                || DatosServicio.IdPlanOriginal != IdPlanOriginalSeleccionado
-                || DatosServicio.IdMikrotikOriginal != IdMikrotikOriginalSeleccionado)
-            {
-                HistorialMovimientosModel H = new HistorialMovimientosModel
-                {
-                    Id = 0,
-                    Descripcion = "Se realizo una modificación sobre el servicio " + DatosServicio.Nombre +
-                    Environment.NewLine +
-                    "-Resumen-" + Environment.NewLine +
-                    "Datos anteriores:" +
-                    "Servicio:" + DatosServicio.Nombre + Environment.NewLine +
-                    "IP:" + DatosServicio.Address + Environment.NewLine +
-                    "Plan:" + DatosPlanActual.Nombre + Environment.NewLine +
-                    "Mikrotik:" + DatosMikrotikActual.Nombre + Environment.NewLine +
-                    "Plan Original:" + DatosPlanOriginalActual.Nombre + Environment.NewLine +
-                    "Mikrotik Original:" + DatosMikrotikOriginalActual.Nombre + Environment.NewLine +
-                    "Datos nuevos:" + Environment.NewLine +
-                    "Servicio:" + txtNombreServicio.Text.Trim() + Environment.NewLine +
-                    "IP:" + txtIP.Text.Trim() + Environment.NewLine +
-                    "Plan:" + DatosPlanNuevo.Nombre + Environment.NewLine +
-                    "Mikrotik:" + DatosMikrotikNuevo.Nombre + Environment.NewLine +
-                    "Plan Original:" + DatosPlanOriginalNuevo.Nombre + Environment.NewLine +
-                    "Mikrotik Original:" + DatosMikrotikOriginalNuevo.Nombre + Environment.NewLine
-                    ,                    
-                    Pagina = "Servicio",
-                    IdUsuario = IdResponsable,
-                    Estatus = false
-                };
-                await obj.SaveHistorialMovimientos(H);
-
-            }
+        Continuar:            
             ServicioModel usuario = new ServicioModel();
             usuario.Id = Id;
             usuario.IdInterno = IdInterno;
@@ -460,6 +425,40 @@ namespace Mikrotik_Administrador.Items
             var r = obj.SaveServicio(usuario).Result;
             if (r)
             {
+                if (DatosServicio.IdMikrotik != IdMikrotikSeleccionado
+                || DatosServicio.IdPlan != IdPlanSeleccionado
+                || CBCambiar.Checked == true
+                || txtIP.Text.Trim() != DatosServicio.Address
+                || DatosServicio.IdPlanOriginal != IdPlanOriginalSeleccionado
+                || DatosServicio.IdMikrotikOriginal != IdMikrotikOriginalSeleccionado)
+                {
+                    HistorialMovimientosModel H = new HistorialMovimientosModel
+                    {
+                        Id = 0,
+                        Descripcion = "Se realizo una modificación sobre el servicio " + DatosServicio.Nombre +
+                        Environment.NewLine +
+                        "-Resumen-" + Environment.NewLine +
+                        "Datos anteriores:" + Environment.NewLine +
+                        "Servicio:" + DatosServicio.Nombre + Environment.NewLine +
+                        "IP:" + DatosServicio.Address + Environment.NewLine +
+                        "Plan:" + DatosPlanActual.Nombre + Environment.NewLine +
+                        "Mikrotik:" + DatosMikrotikActual.Nombre + Environment.NewLine +
+                        "Plan Original:" + DatosPlanOriginalActual.Nombre + Environment.NewLine +
+                        "Mikrotik Original:" + DatosMikrotikOriginalActual.Nombre + Environment.NewLine +
+                        "Datos nuevos:" + Environment.NewLine +
+                        "Servicio:" + txtNombreServicio.Text.Trim() + Environment.NewLine +
+                        "IP:" + txtIP.Text.Trim() + Environment.NewLine +
+                        "Plan:" + DatosPlanNuevo.Nombre + Environment.NewLine +
+                        "Mikrotik:" + DatosMikrotikNuevo.Nombre + Environment.NewLine +
+                        "Plan Original:" + DatosPlanOriginalNuevo.Nombre + Environment.NewLine +
+                        "Mikrotik Original:" + DatosMikrotikOriginalNuevo.Nombre + Environment.NewLine
+                        ,
+                        Pagina = "Servicio",
+                        IdUsuario = IdResponsable,
+                        Estatus = false
+                    };
+                    await obj.SaveHistorialMovimientos(H);
+                }
                 MessageBox.Show("Servicio actualizado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.Close();
             }
