@@ -168,7 +168,7 @@ namespace Mikrotik_Administrador.Catalogos
             {
                 Name = "btnVer",
                 HeaderText = "Acción",
-                Text = "btnVer",
+                Text = "Ver detalles",
                 UseColumnTextForButtonValue = true,
                 Width = 130,
                 FlatStyle = FlatStyle.Flat,
@@ -393,7 +393,6 @@ namespace Mikrotik_Administrador.Catalogos
                         NombreServicio = NombreServicio.Trim();
                         IdInternoNuevo = mikrotik.CrearFibra(NombreServicio, Address, PM.NombrePlanElegido, pw.Password);
                     }
-                        obj.UpdateEstatusGeneralbyIdInterno(IdMikrotik, IdInternoNuevo, IsAntena, "Restauración", Address).Wait();
                     MessageBox.Show("El usuario a sido restaurado, en caso de estar registrado en el sistema revisar sus datos en asignaciones.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     break;
             }

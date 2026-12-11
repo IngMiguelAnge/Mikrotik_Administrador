@@ -39,10 +39,7 @@ namespace Mikrotik_Administrador
                 var lista = obj.GetPlanesbyName(txtNombre.Text, IsAntena, PorUsuarios).Result;
                 var listaFinal = lista?.ToList() ?? new List<ListPlanesModel>();
                 dgvPlanes.DataSource = new SortableBindingList<ListPlanesModel>(listaFinal);
-                if (dgvPlanes.Columns["Correctos"] != null && PorUsuarios == true)
-                    dgvPlanes.Columns["Correctos"].Visible = false;
-                if (dgvPlanes.Columns["Erroneos"] != null && PorUsuarios == true)
-                    dgvPlanes.Columns["Erroneos"].Visible = false;
+              
             }
             catch (Exception ex)
             {
@@ -101,6 +98,15 @@ namespace Mikrotik_Administrador
             });
             dgvPlanes.Columns.Add(new DataGridViewTextBoxColumn
             {
+                Name = "Mikrotik",
+                HeaderText = "Mikrotik",
+                DataPropertyName = "Mikrotik",
+                ReadOnly = true,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
+                SortMode = DataGridViewColumnSortMode.Automatic
+            });
+            dgvPlanes.Columns.Add(new DataGridViewTextBoxColumn
+            {
                 Name = "Nombre",
                 HeaderText = "Nombre",
                 DataPropertyName = "Nombre",
@@ -144,24 +150,6 @@ namespace Mikrotik_Administrador
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
-            dgvPlanes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Correctos",
-                HeaderText = "Mikrotiks conectados",
-                DataPropertyName = "Correctos",
-                ReadOnly = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                SortMode = DataGridViewColumnSortMode.Automatic
-            });
-            dgvPlanes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Erroneos",
-                HeaderText = "Mikrotiks que fallaron",
-                DataPropertyName = "Erroneos",
-                ReadOnly = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                SortMode = DataGridViewColumnSortMode.Automatic
-            });
             if (PorUsuarios == false)
             {
                 DataGridViewButtonColumn btnEditar = new DataGridViewButtonColumn
@@ -176,17 +164,6 @@ namespace Mikrotik_Administrador
                 };
                 dgvPlanes.Columns.Add(btnEditar);
 
-                DataGridViewButtonColumn btnVerMikrotiks = new DataGridViewButtonColumn
-                {
-                    Name = "btnVerMikrotiks",
-                    HeaderText = "Acción",
-                    Text = "Ver Mikrotiks",
-                    UseColumnTextForButtonValue = true,
-                    AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                    FlatStyle = FlatStyle.Flat,
-                    DefaultCellStyle = estiloBotones
-                };
-                dgvPlanes.Columns.Add(btnVerMikrotiks);
                 DataGridViewButtonColumn btnCambiarEstatus = new DataGridViewButtonColumn
                 {
                     Name = "btnCambiarEstatus",
@@ -197,9 +174,10 @@ namespace Mikrotik_Administrador
                     FlatStyle = FlatStyle.Flat,
                     DefaultCellStyle = estiloBotones
                 };
-                dgvPlanes.Columns.Add(btnEditar);
+                dgvPlanes.Columns.Add(btnCambiarEstatus);
             }
-            else {
+            else 
+            {
                 DataGridViewButtonColumn btnAsignar = new DataGridViewButtonColumn
                 {
                     Name = "btnAsignar",
@@ -242,17 +220,6 @@ namespace Mikrotik_Administrador
                     // 2. Indicamos que la operación fue exitosa
                     this.DialogResult = DialogResult.OK;
                     this.Close();
-                    break;
-                case "btnVerMikrotiks":
-         
-                    if (NombrePlan.Trim() == string.Empty)
-                    {
-                        MessageBox.Show("Solo se pueden ver mikrotiks de planes con nombre", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        return;
-                    }
-                    MikrotiksAnidados MA = new MikrotiksAnidados();
-                    MA.IdPlan = Id;
-                    MA.ShowDialog();
                     break;
                 case "btnCambiarEstatus":
                     DialogResult resultado = MessageBox.Show("Al desactivar o activar este plan, no afectara a los servicios directamente. ¿Quiere continuar?", "Confirmación", MessageBoxButtons.YesNo, MessageBoxIcon.Question);

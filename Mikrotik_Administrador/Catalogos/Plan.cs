@@ -1,17 +1,9 @@
-﻿using GMap.NET.MapProviders;
-using Mikrotik_Administrador.Class;
+﻿using Mikrotik_Administrador.Class;
 using Mikrotik_Administrador.Data;
 using Mikrotik_Administrador.Model;
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
 using System.Linq;
-using System.Numerics;
-using System.Runtime.Remoting.Messaging;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -23,6 +15,8 @@ namespace Mikrotik_Administrador
         public int Id { get; set; }
         public int IdResponsable { get; set; }
         MK mikrotik;
+        private string VelocidadAnterior;
+        private string NombreAnterior;
         public Plan()
         {
             InitializeComponent();
@@ -31,29 +25,40 @@ namespace Mikrotik_Administrador
         private async void Plan_Load(object sender, EventArgs e)
         {
             AppRepository obj = new AppRepository();
-            var lista = await obj.GetMikrotiksActivos(string.Empty);
-            if (lista.Count() == 0)
+            var listaMikrotiks = await obj.GetMikrotiks();
+            if (listaMikrotiks.Count() == 0)
             {
                 MessageBox.Show("No hay Mikrotiks activos, por favor registre uno antes de crear un plan", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 this.Close();
                 return;
             }
+            listaMikrotiks.Insert(0, new ListMikrotikModel { Id = 0, Nombre = "Selecciona un Mikrotik", Estatus = "Activo" });
+
+            // Configuramos el ComboBox
+            CBMikrotik.DisplayMember = "Nombre"; // Lo que el usuario VE
+            CBMikrotik.ValueMember = "Id";      // El dato que procesas por DETRÁS
+            CBMikrotik.DataSource = listaMikrotiks.Where(x => x.Estatus == "Activo").ToList();
+            CBMikrotik.SelectedIndex = 0;
             cbSubida.SelectedIndex = 0;
             CBDescarga.SelectedIndex = 0;
             CBPerteneceA.SelectedIndex = 0;
+            NombreAnterior = string.Empty;
+            VelocidadAnterior = string.Empty;
             if (Id != 0)
             {
                 CBPerteneceA.Enabled = false;
-                var conteo = await obj.GetCountUsuariosByPlan(Id);
-                if (conteo > 0)
-                {
-                    MessageBox.Show("Este plan cuenta con usuarios: \n " +
-                        "Al guardar se demorara en asignar la información a todos los usuarios", "Exito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                  
-                    lblCantidadenPlan.Text = conteo.ToString();
-                }
+                CBMikrotik.Enabled = false;
+                //var conteo = await obj.GetCountUsuariosByPlan(Id);
+                //if (conteo > 0)
+                //{
+                //    MessageBox.Show("Este plan cuenta con usuarios: \n " +
+                //        "Al guardar se demorara en asignar la información a todos los usuarios", "Exito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                //    lblCantidadenPlan.Text = conteo.ToString();
+                //}
                 var Plan = obj.GetPlanById(Id).Result;
                 txtNombre.Text = Plan.Nombre;
+                NombreAnterior = Plan.Nombre;
                 NUDPrecio.Text = Convert.ToString(Plan.Precio);
                 if (NUDPrecio.Value <= 0 && txtNombre.Text != string.Empty)
                     CBSinCosto.Checked = true;
@@ -77,6 +82,8 @@ namespace Mikrotik_Administrador
                 }
                 else
                     CBPerteneceA.SelectedItem = "Fibra";
+                CBMikrotik.SelectedValue = Plan.IdMikrotik;
+                VelocidadAnterior = Plan.Velocidad;
             }
         }
 
@@ -84,7 +91,7 @@ namespace Mikrotik_Administrador
         {
             if (txtNombre.Text.Trim() == string.Empty || CBPerteneceA.SelectedIndex == 0 ||
                 cbSubida.SelectedIndex == 0 ||
-                CBDescarga.SelectedIndex == 0)
+                CBDescarga.SelectedIndex == 0 || CBMikrotik.SelectedIndex == 0)
             {
                 MessageBox.Show("Datos incompletos", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
@@ -110,20 +117,27 @@ namespace Mikrotik_Administrador
                 return;
             }
             AppRepository obj = new AppRepository();
-            
+
             var lista = await obj.GetMikrotiksActivos(Convert.ToString(CBPerteneceA.SelectedItem));
             if (lista.Count() == 0)
             {
                 MessageBox.Show("No hay Mikrotiks que permita este plan, por favor registre uno antes de crear un plan", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
+            var buscarmikrotikpermitido = lista.Where(x => x.Id == (int)CBMikrotik.SelectedValue).ToList();
+            if (buscarmikrotikpermitido.Count() <= 0)
+            {
+                MessageBox.Show("El mikrotik seleccionado no permite conexión por: " + (string)CBPerteneceA.SelectedItem, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
             bool IsAntena = (string)CBPerteneceA.SelectedItem == "Antena" ? true : false;
             string Velocidad = Convert.ToString(NUDSubida.Value) + cbSubida.SelectedItem +
                 "/" + Convert.ToString(NUDDescarga.Value) + CBDescarga.SelectedItem;
-            var existVelocidad = obj.GetPlanByVelocidad(Velocidad, IsAntena);
-            if (existVelocidad.Result != null && existVelocidad.Result.Id != Id)
+            var existPlan = obj.GetPlanesbyName(txtNombre.Text.Trim(), IsAntena, false).Result.ToList();
+            var datosPlan = existPlan.Where(x => x.Nombre == txtNombre.Text.Trim()).FirstOrDefault();
+            if (datosPlan != null && datosPlan.Id != Id)
             {
-                MessageBox.Show("Esta velocidad ya se encuentra registrada previamente", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("El nombre de este plan ya se encuentra registrada previamente", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             PlanModel plan = new PlanModel();
@@ -132,10 +146,11 @@ namespace Mikrotik_Administrador
             plan.IsAntena = IsAntena;
             plan.Precio = NUDPrecio.Value;
             plan.Velocidad = Velocidad;
+            plan.IdMikrotik = (int)CBMikrotik.SelectedValue;
             plan.Id = obj.SavePlan(plan).Result;
             if (plan.Id != 0)
             {
-                string Mensaje = await EmparejarPlan(lista, plan);
+                string Mensaje = await EmparejarPlan(plan);
                 if (Mensaje == string.Empty)
                 {
                     HistorialMovimientosModel H = new HistorialMovimientosModel
@@ -152,7 +167,7 @@ namespace Mikrotik_Administrador
                     return;
                 }
                 else
-                {                 
+                {
                     MessageBox.Show("Se guardo el plan en base pero, " + Mensaje, "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -161,109 +176,90 @@ namespace Mikrotik_Administrador
             MessageBox.Show("Error al guardar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
         }
-        public async Task<string> EmparejarPlan(List<MikrotikModel> lista, PlanModel Plan)
+        public async Task<string> EmparejarPlan(PlanModel Plan)
         {
             progressBar1.Style = ProgressBarStyle.Marquee; // La barra empieza a moverse sola
             progressBar1.MarqueeAnimationSpeed = 30; // Velocidad de la animación
             BtnGuardar.Enabled = false;
             string MensajeError = string.Empty;
             AppRepository obj = new AppRepository();
-            foreach (var Fila in lista)
-            {
-                try
+            try
+            {               
+                if (mikrotik != null)
                 {
-                    var Anidado = obj.GetPlanesAnidadosbyParametros(Fila.Id, Plan.Id).Result;
-                    int IdPlanAnidado = Anidado?.Id ?? 0;
-                    if (IdPlanAnidado == 0)
+                    await Task.Run(() => mikrotik.Close());
+                    mikrotik = null;
+                }
+                var datosmikrotik = obj.GetMikrotikById(Plan.IdMikrotik).Result;
+                mikrotik = new MK(datosmikrotik.IP, Convert.ToInt32(datosmikrotik.Port));
+                bool login = await Task.Run(() =>
+                {
+                    return mikrotik.ConectarYLogin(datosmikrotik.Usuario, datosmikrotik.Password);
+                });
+                if (login == true)
+                {
+                    if ((string)CBPerteneceA.SelectedItem == "Fibra")
                     {
-                        Anidado = new PlanAnidadoModel();
-                        Anidado.IdMikrotik = Fila.Id;
-                        Anidado.IdPlanInterno = string.Empty;
-                        Anidado.IdPlan = Plan.Id;                  
-                        Anidado.IsAntena = (string)CBPerteneceA.SelectedItem == "Fibra" ? false : true;
-                        Anidado.Id = 0;
-                        IdPlanAnidado = obj.SavePlanAnidadoByMigracion(Anidado).Result;
-                        Anidado.Id = IdPlanAnidado;
-                    }
-
-                    await obj.UpdateStatusPlanesAnidado(IdPlanAnidado, false);
-                    if (mikrotik != null)
-                    {
-                        await Task.Run(() => mikrotik.Close());
-                        mikrotik = null;
-                    }
-                    mikrotik = new MK(Fila.IP, Convert.ToInt32(Fila.Port));
-                    bool login = await Task.Run(() =>
-                    {
-                        return mikrotik.ConectarYLogin(Fila.Usuario, Fila.Password);
-                    });
-                    if (login == true)
-                    {
-                        if ((string)CBPerteneceA.SelectedItem == "Fibra")
+                        var Result1 = await Task.Run(() =>
                         {
-                            var Result1 = await Task.Run(() =>
-                            {
-                                return mikrotik.SavePerfil(Plan, Anidado);
-                            });
-                            if (Result1 != string.Empty)
-                            {
-                                MensajeError += $"{Result1} {Fila.Nombre}\n";
-                            }
-                            else
-                            {
-                                var Result2 = await Task.Run(() =>
-                                {
-                                    return mikrotik.DeleteInterfacebyPlan(Plan.Nombre);
-                                });
-                            }
+                            return mikrotik.SavePerfil(Plan, VelocidadAnterior);
+                        });
+                        if (Result1 != string.Empty)
+                        {
+                            MensajeError += $"{Result1}\n";
                         }
                         else
                         {
-                            await obj.UpdateStatusPlanesAnidado(IdPlanAnidado, true);
-                            if (Convert.ToInt32(lblCantidadenPlan.Text) > 0)
+                            var Result2 = await Task.Run(() =>
                             {
-                                var listausuario = obj.GetUsuariosMikrotiksByPlan(Fila.Id, Plan.Id).Result;
-                                foreach (var Filausuario in listausuario)
-                                {
-                                    var Result1 = mikrotik.ActualizarVelocidadQueue(Filausuario.Nombre, Plan.Velocidad);
-                                }
-                            }
+                                return mikrotik.DeleteInterfacebyPlan(NombreAnterior);
+                            });
                         }
                     }
-                    else {
-                        HistorialMovimientosModel H = new HistorialMovimientosModel
-                        {
-                            Id = 0,
-                            Descripcion = "Se guarda el plan " + Plan.Nombre + " en base general, pero no se logro comunicar con el mikrotik: " + Fila.Nombre,
-                            Pagina = "En la página de planes",
-                            IdUsuario = IdResponsable,
-                            Estatus = true
-                        };
-                        var r = obj.SaveHistorialMovimientos(H);
-                        MensajeError = MensajeError == string.Empty ? "No se pudo comunicar con algunos mikrotik, revisar" :
-                            MensajeError;
+                    else
+                    {
+                            var listausuario = obj.GetUsuariosMikrotiksByPlan(Plan.Id, Plan.IdMikrotik).Result;
+                            foreach (var Filausuario in listausuario)
+                            {
+                                var Result1 = mikrotik.ActualizarVelocidadQueue(Filausuario.Nombre, Plan.Velocidad);
+                            }
                     }
                 }
-                catch (Exception ex)
+                else
                 {
                     HistorialMovimientosModel H = new HistorialMovimientosModel
                     {
                         Id = 0,
-                        Descripcion = "Se guarda el plan " + Plan.Nombre + " en base general, pero al emparejar se dio el error: " + ex.Message,
+                        Descripcion = "Se guarda el plan " + Plan.Nombre + " en base general, pero no se logro comunicar con el mikrotik",
                         Pagina = "En la página de planes",
                         IdUsuario = IdResponsable,
                         Estatus = true
                     };
-                    MensajeError = "No se pudo comunicar con algunos mikrotik, revisar";
-                }
-                finally
-                {
-                    if (mikrotik != null)
-                    {
-                        await Task.Run(() => mikrotik.Close());
-                    }
+                    var r = obj.SaveHistorialMovimientos(H);
+                    MensajeError = MensajeError == string.Empty ? "No se puede comunicar con el mikrotik, revisar" :
+                        MensajeError;
                 }
             }
+            catch (Exception ex)
+            {
+                HistorialMovimientosModel H = new HistorialMovimientosModel
+                {
+                    Id = 0,
+                    Descripcion = "Se guarda el plan " + Plan.Nombre + " en base general, pero al emparejar se dio el error: " + ex.Message,
+                    Pagina = "En la página de planes",
+                    IdUsuario = IdResponsable,
+                    Estatus = true
+                };
+                MensajeError = "No se pudo comunicar con algunos mikrotik, revisar";
+            }
+            finally
+            {
+                if (mikrotik != null)
+                {
+                    await Task.Run(() => mikrotik.Close());
+                }
+            }
+
             BtnGuardar.Enabled = true;
             progressBar1.Style = ProgressBarStyle.Blocks; // Detenemos el movimiento
             progressBar1.Value = 100;
@@ -277,7 +273,7 @@ namespace Mikrotik_Administrador
                 NUDDescarga.Value = 1;
                 NUDSubida.Value = 1;
                 NUDDescarga.Enabled = false;
-                NUDSubida.Enabled = false;      
+                NUDSubida.Enabled = false;
                 cbSubida.Enabled = false;
                 cbSubida.SelectedIndex = 2;
                 CBDescarga.Enabled = false;
@@ -288,10 +284,9 @@ namespace Mikrotik_Administrador
             {
                 NUDDescarga.Enabled = true;
                 NUDSubida.Enabled = true;
-                cbSubida.Enabled=true;
+                cbSubida.Enabled = true;
                 CBDescarga.Enabled = true;
             }
         }
-
     }
 }

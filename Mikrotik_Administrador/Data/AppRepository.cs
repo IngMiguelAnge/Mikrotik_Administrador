@@ -3337,13 +3337,12 @@ namespace Mikrotik_Administrador.Data
             return new ListPlanesModel()
             {
                 Id = (int)reader["Id"],
+                Mikrotik = (string)reader["Mikrotik"],
                 Nombre = (string)reader["Nombre"],
                 Precio = (decimal)reader["Precio"],
                 Velocidad = Convert.IsDBNull(reader["Velocidad"]) ? string.Empty : (string)reader["Velocidad"],
                 Estatus = Convert.IsDBNull(reader["Estatus"]) ? string.Empty : (string)reader["Estatus"],
                 PlanDe = Convert.IsDBNull(reader["PlanDe"]) ? string.Empty : (string)reader["PlanDe"],
-                Correctos = (int)reader["Correctos"],
-                Erroneos = (int)reader["Erroneos"],
             };
         }
         public async Task<List<ListPlanesAnidadosDetalleModel>> GetPlanesAnidadosDetalles(int IdPlan)
@@ -3501,6 +3500,7 @@ namespace Mikrotik_Administrador.Data
             return new PlanModel()
             {
                 Id = (int)reader["Id"],
+                IdMikrotik = (int)reader["IdMikrotik"],
                 Nombre = (string)reader["Nombre"],
                 Precio = Convert.IsDBNull(reader["Precio"]) ? 0 : (decimal)reader["Precio"],
                 Velocidad = Convert.IsDBNull(reader["Velocidad"]) ? string.Empty : (string)reader["Velocidad"],
@@ -3518,6 +3518,7 @@ namespace Mikrotik_Administrador.Data
                     {
                         cmd.CommandType = System.Data.CommandType.StoredProcedure;
                         cmd.Parameters.Add(new SqlParameter("@Id", obj.Id));
+                        cmd.Parameters.Add(new SqlParameter("@IdMikrotik", obj.IdMikrotik));
                         cmd.Parameters.Add(new SqlParameter("@Nombre", obj.Nombre));
                         cmd.Parameters.Add(new SqlParameter("@Precio", obj.Precio));
                         cmd.Parameters.Add(new SqlParameter("@Velocidad", obj.Velocidad));
@@ -3549,6 +3550,7 @@ namespace Mikrotik_Administrador.Data
                     using (SqlCommand cmd = new SqlCommand("SavePlanByMigracion", sql))
                     {
                         cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                        cmd.Parameters.Add(new SqlParameter("@IdMikrotik", obj.IdMikrotik));
                         cmd.Parameters.Add(new SqlParameter("@Velocidad", obj.Velocidad));
                         cmd.Parameters.Add(new SqlParameter("@IsAntena", obj.IsAntena));
                         SqlParameter outputParam = new SqlParameter("@VResp", System.Data.SqlDbType.Int)
@@ -4128,7 +4130,7 @@ namespace Mikrotik_Administrador.Data
 
         #endregion
         #region UsuariosGeneral
-        public async Task<List<ListUsuariosByPlanModel>> GetUsuariosMikrotiksByPlan(int IdMikoritk, int IdPlan)
+        public async Task<List<ListUsuariosByPlanModel>> GetUsuariosMikrotiksByPlan(int IdPlan, int IdMikoritk)
         {
             List<ListUsuariosByPlanModel> list = new List<ListUsuariosByPlanModel>();
             try
@@ -4512,19 +4514,18 @@ namespace Mikrotik_Administrador.Data
                 return false;
             }
         }
-        public async Task<bool> UpdateEstatusGeneralbyIdInterno(int IdMikrotik, string IdInterno, bool IsAntena, string Estatus,string IP)
+        public async Task<bool> UpdateEstatusGeneralbyNombre(int IdMikrotik, string Nombre, bool IsAntena, string Estatus,string IP)
         {
             try
             {
                 using (SqlConnection sql = new SqlConnection(MikrotikConnection))
                 {
-                    using (SqlCommand cmd = new SqlCommand("UpdateEstatusGeneralbyIdInterno", sql))
+                    using (SqlCommand cmd = new SqlCommand("UpdateEstatusGeneralbyNombre", sql))
                     {
                         cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                        cmd.Parameters.Add(new SqlParameter("@IdInterno", IdInterno));
+                        cmd.Parameters.Add(new SqlParameter("@Nombre", Nombre));
                         cmd.Parameters.Add(new SqlParameter("@IdMikrotik", IdMikrotik));
                         cmd.Parameters.Add(new SqlParameter("@IsAntena", IsAntena));
-                        cmd.Parameters.Add(new SqlParameter("@IP", IP));
                         cmd.Parameters.Add(new SqlParameter("@Estatus", Estatus));
                         await sql.OpenAsync().ConfigureAwait(false);
                         await cmd.ExecuteNonQueryAsync().ConfigureAwait(false);

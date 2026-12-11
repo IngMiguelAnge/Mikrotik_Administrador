@@ -247,6 +247,9 @@ namespace Mikrotik_Administrador
         }
         private void BtnBuscar_Click(object sender, EventArgs e)
         {
+            dgvUsuarios.DataSource = null;
+            dgvUsuarios.Columns.Clear();
+            cbExportar.Checked = false;
             BuscarUsuarios();
         }
 
@@ -298,26 +301,20 @@ namespace Mikrotik_Administrador
                     }
                     item.velocidad = item.velocidad.Trim().Replace(" ", "");
                     existeplan = ListaPlanes.FirstOrDefault(p => p.Velocidad == item.velocidad
-                    && p.IsAntena == IsAntena);
+                    && p.IsAntena == IsAntena && p.IdMikrotik == IdMikrotik);
                     if (existeplan == null)
                     {
                         PlanModel objPlan = new PlanModel();
                         objPlan.Velocidad = item.velocidad;
                         objPlan.IsAntena = cbAntenas.Checked;
+                        objPlan.IdMikrotik = IdMikrotik;
                         var result = obj.SavePlanByMigracion(objPlan);
                         if (result.Result == 0)
                         {
                             MessageBox.Show("Error al guardar los planes", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                             break;
                         }
-                        objPlan.Id = result.Result;
-                        PlanAnidadoModel objAnidado = new PlanAnidadoModel();
-                        objAnidado.IdMikrotik = IdMikrotik;
-                        objAnidado.IdPlanInterno = item.idplan;
-                        objAnidado.IdPlan = objPlan.Id;
-                        objAnidado.IsAntena = cbAntenas.Checked;
-                        objAnidado.Id = 0;
-                        var ress = obj.SavePlanAnidadoByMigracion(objAnidado);
+                        objPlan.Id = result.Result;                    
                         ListaPlanes.Add(objPlan);
                         existeplan = new PlanModel();
                         existeplan.Id = objPlan.Id;
@@ -325,9 +322,9 @@ namespace Mikrotik_Administrador
 
                     UsuariosGeneralModel objuser = new UsuariosGeneralModel();
                     objuser.IdMikrotik = IdMikrotik;
-                    objuser.Nombre = item.comment;
-                    objuser.Address = item.address;
-                    objuser.IdInterno = item.id;
+                    objuser.Nombre = item.comment.Trim();
+                    objuser.Address = item.address.Trim();
+                    objuser.IdInterno = item.id.Trim();
                     objuser.Estatus = item.estatus;
                     objuser.Id = 0;
                     objuser.IdPlan = existeplan.Id;
@@ -503,7 +500,7 @@ namespace Mikrotik_Administrador
                             IdMikrotik = (int)CBMikrotiks.SelectedValue
                         };
                         var r = obj.SaveHistorialMovimientos(H);
-                        obj.UpdateEstatusGeneralbyIdInterno(IdMikrotik,item.id, IsAntena, "Eliminado", item.address).Wait();
+                        obj.UpdateEstatusGeneralbyNombre(IdMikrotik,item.comment, IsAntena, "Eliminado", item.address).Wait();
                     }
                     BuscarUsuarios();
                 }
@@ -511,37 +508,15 @@ namespace Mikrotik_Administrador
                 {
                     AppRepository obj = new AppRepository();
                     var lista = await Task.Run(() => obj.GetHistorialMovimientos(dtpFechaInicio.Value, dtpFechaFinal.Value));
-                    //List<string> IPS = lista.Where(x => x.Pagina == "En la página de migración").Select(c => c.Descripcion).ToList();
-                    //string patronIp = @"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b";
                     int MikrotkConexion = 0;
-                    //bool EsAntena = false;
-                    //string NombreUsuario = string.Empty;
-                    //string patronNombre = @"usuario\s+(.*?)\s+con ip:";
                     var ListFiltrada = lista.Where(x => x.Pagina == "En la página de migración").ToList();
                     foreach (var direcciones in ListFiltrada)// (string direcciones in IPS)
                     {
-                        //NombreUsuario = string.Empty;
-                        //Match match = Regex.Match(direcciones, patronIp);
-                        //Match matchNombre = Regex.Match(direcciones, patronNombre, RegexOptions.IgnoreCase);
-                        //if (matchNombre.Success)
-                        //{
-                        //    NombreUsuario = matchNombre.Groups[1].Value.Trim();
-                        //}
-                        //if (match.Success)
-                        //{
-                        //string ipExtraida = match.Value;
                         int ultimoPunto = direcciones.Address.LastIndexOf('.');// ipExtraida.LastIndexOf('.');
                         if (ultimoPunto != -1)
                         {
                             string subred = direcciones.Address.Substring(0, ultimoPunto); //ipExtraida.Substring(0, ultimoPunto);
 
-                            //var Mikrotiks = obj.GetMikrotikbyIPAntena(subred).Result;
-                            //EsAntena = true;
-                            //if (Mikrotiks.Id == 0)
-                            //{
-                            //    Mikrotiks = obj.GetMikrotikbyIPFibra(subred).Result;
-                            //    EsAntena = false;
-                            //}
                             if (MikrotkConexion != direcciones.IdMikrotik)//  Mikrotiks.Id)
                             {
                                 MikrotkConexion = direcciones.IdMikrotik;// Mikrotiks.Id;
@@ -574,7 +549,6 @@ namespace Mikrotik_Administrador
                                 await mikrotik.DeleteInterfacebyName(direcciones.Comment);//NombreUsuario);
                             }
                         }
-                        //}
                     }
                 }
                 MessageBox.Show("Usuarios eliminados del Mikrotik correctamente", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);

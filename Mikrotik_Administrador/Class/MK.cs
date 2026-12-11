@@ -1554,7 +1554,7 @@ namespace Mikrotik_Administrador.Class
             }
             return string.Empty;
         }
-        public string SavePerfil(PlanModel Plan, PlanAnidadoModel Anidado)
+        public string SavePerfil(PlanModel Plan, string VelocidadAnterior)
         {
             string idEncontrado = string.Empty;
             bool existe = false;
@@ -1568,13 +1568,8 @@ namespace Mikrotik_Administrador.Class
 
                 Send("/ppp/profile/print");
                 Send("=.proplist=.id");
-                if (Anidado.IdPlanInterno == string.Empty)
-                    Send("?rate-limit=" + Plan.Velocidad, true);
-                else
-                {
-                    Send("?.id=" + Anidado.IdPlanInterno); // Algunos wrappers requieren esto
-                    Send("?#&", true); // Evalúa la consulta
-                }
+                Send("?rate-limit=" + VelocidadAnterior, true);
+                
                 foreach (string row in Read())
                 {
                     if (row.StartsWith("!re"))
@@ -1612,7 +1607,6 @@ namespace Mikrotik_Administrador.Class
                         if (row.StartsWith("!trap")) return "Error Mikrotik";
                         if (row.StartsWith("!done"))
                         {
-                            bool r = obj.UpdateStatusPlanesAnidado(Anidado.Id, true).Result;
                             break;
                         }
                     }
@@ -1651,13 +1645,6 @@ namespace Mikrotik_Administrador.Class
                         }
                     }
                 }
-                PlanAnidadoModel plansave = new PlanAnidadoModel();
-                plansave.IdPlan = Plan.Id;
-                plansave.IdPlanInterno = idEncontrado;
-                plansave.IsAntena = Plan.IsAntena;
-                plansave.IdMikrotik = Anidado.IdMikrotik;
-                plansave.Id = Anidado.Id;
-                int guardado = obj.SavePlanAnidadoByMigracion(plansave).Result;
                 return string.Empty;
 
             }

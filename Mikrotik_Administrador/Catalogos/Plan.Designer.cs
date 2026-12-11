@@ -41,12 +41,10 @@
             this.BtnGuardar = new System.Windows.Forms.Button();
             this.lblPerteneceA = new System.Windows.Forms.Label();
             this.CBPerteneceA = new System.Windows.Forms.ComboBox();
-            this.lblNota = new System.Windows.Forms.Label();
             this.progressBar1 = new System.Windows.Forms.ProgressBar();
-            this.lblMensajeplan = new System.Windows.Forms.Label();
-            this.lblCantidadenPlan = new System.Windows.Forms.Label();
-            this.lblNota2 = new System.Windows.Forms.Label();
             this.CBSinCosto = new System.Windows.Forms.CheckBox();
+            this.CBMikrotik = new System.Windows.Forms.ComboBox();
+            this.lblMikrotik = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.NUDPrecio)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.NUDSubida)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.NUDDescarga)).BeginInit();
@@ -199,7 +197,7 @@
             this.BtnGuardar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.BtnGuardar.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold);
             this.BtnGuardar.ForeColor = System.Drawing.Color.White;
-            this.BtnGuardar.Location = new System.Drawing.Point(378, 534);
+            this.BtnGuardar.Location = new System.Drawing.Point(274, 503);
             this.BtnGuardar.Name = "BtnGuardar";
             this.BtnGuardar.Size = new System.Drawing.Size(120, 38);
             this.BtnGuardar.TabIndex = 12;
@@ -232,56 +230,12 @@
             this.CBPerteneceA.Size = new System.Drawing.Size(200, 33);
             this.CBPerteneceA.TabIndex = 11;
             // 
-            // lblNota
-            // 
-            this.lblNota.AutoSize = true;
-            this.lblNota.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.5F);
-            this.lblNota.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(130)))), ((int)(((byte)(130)))), ((int)(((byte)(130)))));
-            this.lblNota.Location = new System.Drawing.Point(40, 425);
-            this.lblNota.Name = "lblNota";
-            this.lblNota.Size = new System.Drawing.Size(304, 20);
-            this.lblNota.TabIndex = 13;
-            this.lblNota.Text = "Al guardar un plan, este será registrado";
-            // 
             // progressBar1
             // 
-            this.progressBar1.Location = new System.Drawing.Point(44, 534);
+            this.progressBar1.Location = new System.Drawing.Point(45, 482);
             this.progressBar1.Name = "progressBar1";
             this.progressBar1.Size = new System.Drawing.Size(235, 12);
             this.progressBar1.TabIndex = 14;
-            // 
-            // lblMensajeplan
-            // 
-            this.lblMensajeplan.AutoSize = true;
-            this.lblMensajeplan.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblMensajeplan.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(80)))));
-            this.lblMensajeplan.Location = new System.Drawing.Point(39, 484);
-            this.lblMensajeplan.Name = "lblMensajeplan";
-            this.lblMensajeplan.Size = new System.Drawing.Size(368, 25);
-            this.lblMensajeplan.TabIndex = 15;
-            this.lblMensajeplan.Text = "Cantidad de usuarios registrados con el plan:";
-            // 
-            // lblCantidadenPlan
-            // 
-            this.lblCantidadenPlan.AutoSize = true;
-            this.lblCantidadenPlan.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold);
-            this.lblCantidadenPlan.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(80)))), ((int)(((byte)(196)))));
-            this.lblCantidadenPlan.Location = new System.Drawing.Point(422, 484);
-            this.lblCantidadenPlan.Name = "lblCantidadenPlan";
-            this.lblCantidadenPlan.Size = new System.Drawing.Size(23, 25);
-            this.lblCantidadenPlan.TabIndex = 16;
-            this.lblCantidadenPlan.Text = "0";
-            // 
-            // lblNota2
-            // 
-            this.lblNota2.AutoSize = true;
-            this.lblNota2.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.5F);
-            this.lblNota2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(130)))), ((int)(((byte)(130)))), ((int)(((byte)(130)))));
-            this.lblNota2.Location = new System.Drawing.Point(40, 448);
-            this.lblNota2.Name = "lblNota2";
-            this.lblNota2.Size = new System.Drawing.Size(458, 20);
-            this.lblNota2.TabIndex = 17;
-            this.lblNota2.Text = "en todos los mikrotiks activos y que tengan el plan permitido";
             // 
             // CBSinCosto
             // 
@@ -295,18 +249,37 @@
             this.CBSinCosto.UseVisualStyleBackColor = true;
             this.CBSinCosto.CheckedChanged += new System.EventHandler(this.CBSinCosto_CheckedChanged);
             // 
+            // CBMikrotik
+            // 
+            this.CBMikrotik.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.CBMikrotik.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.CBMikrotik.FormattingEnabled = true;
+            this.CBMikrotik.Location = new System.Drawing.Point(44, 443);
+            this.CBMikrotik.Name = "CBMikrotik";
+            this.CBMikrotik.Size = new System.Drawing.Size(200, 33);
+            this.CBMikrotik.TabIndex = 20;
+            // 
+            // lblMikrotik
+            // 
+            this.lblMikrotik.AutoSize = true;
+            this.lblMikrotik.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
+            this.lblMikrotik.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
+            this.lblMikrotik.Location = new System.Drawing.Point(40, 415);
+            this.lblMikrotik.Name = "lblMikrotik";
+            this.lblMikrotik.Size = new System.Drawing.Size(87, 25);
+            this.lblMikrotik.TabIndex = 19;
+            this.lblMikrotik.Text = "Mikrotik:";
+            // 
             // Plan
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(10F, 25F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(524, 584);
+            this.ClientSize = new System.Drawing.Size(428, 553);
+            this.Controls.Add(this.CBMikrotik);
+            this.Controls.Add(this.lblMikrotik);
             this.Controls.Add(this.CBSinCosto);
-            this.Controls.Add(this.lblNota2);
-            this.Controls.Add(this.lblCantidadenPlan);
-            this.Controls.Add(this.lblMensajeplan);
             this.Controls.Add(this.progressBar1);
-            this.Controls.Add(this.lblNota);
             this.Controls.Add(this.BtnGuardar);
             this.Controls.Add(this.CBPerteneceA);
             this.Controls.Add(this.lblPerteneceA);
@@ -352,11 +325,9 @@
         private System.Windows.Forms.Button BtnGuardar;
         private System.Windows.Forms.Label lblPerteneceA;
         private System.Windows.Forms.ComboBox CBPerteneceA;
-        private System.Windows.Forms.Label lblNota;
         private System.Windows.Forms.ProgressBar progressBar1;
-        private System.Windows.Forms.Label lblMensajeplan;
-        private System.Windows.Forms.Label lblCantidadenPlan;
-        private System.Windows.Forms.Label lblNota2;
         private System.Windows.Forms.CheckBox CBSinCosto;
+        private System.Windows.Forms.ComboBox CBMikrotik;
+        private System.Windows.Forms.Label lblMikrotik;
     }
 }
