@@ -172,7 +172,7 @@ namespace Mikrotik_Administrador.Catalogos
                     Folio = "Ins" + Folio.ToString(),
                     Fecha = dtpFecha.Value,
                     Instalador = CBInstalador.Text,
-                    NombreCliente = DatosCliente.Nombre,
+                    NombreCliente = DatosCliente.Titular,
                     Telefono = DatosCliente.Telefono1,
                     Direccion = calleEncontrada,
                     Modalidad = CBModalidad.SelectedItem.ToString(),

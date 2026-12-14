@@ -665,7 +665,7 @@ namespace Mikrotik_Administrador.Catalogos
                                 UsuariosandPlanesModel cliente = new UsuariosandPlanesModel()
                                 {
                                     IdCliente = IdCliente,
-                                    Cliente = Datoscliente.Nombre == null ? string.Empty : Datoscliente.Nombre,
+                                    Cliente = Datoscliente.Titular == null ? string.Empty : Datoscliente.Titular,
                                     IdUser = IdUsuarioM,
                                     Usuario = DatosUserM.Nombre == null ? string.Empty : DatosUserM.Nombre,
                                     IdPlan = DatosUsuarioM.IdPlanOriginal,

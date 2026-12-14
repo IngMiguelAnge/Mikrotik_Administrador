@@ -240,10 +240,11 @@
             // CBSinCosto
             // 
             this.CBSinCosto.AutoSize = true;
-            this.CBSinCosto.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.CBSinCosto.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.CBSinCosto.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
             this.CBSinCosto.Location = new System.Drawing.Point(205, 140);
             this.CBSinCosto.Name = "CBSinCosto";
-            this.CBSinCosto.Size = new System.Drawing.Size(154, 29);
+            this.CBSinCosto.Size = new System.Drawing.Size(162, 29);
             this.CBSinCosto.TabIndex = 18;
             this.CBSinCosto.Text = "No tiene costo";
             this.CBSinCosto.UseVisualStyleBackColor = true;

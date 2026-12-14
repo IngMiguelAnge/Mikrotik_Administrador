@@ -52,6 +52,10 @@ namespace Mikrotik_Administrador.Catalogos
             var Prorroga = obj.GetUltimaProrroga(IdUsuarioM).Result;
             lblFechaProrroga.Text = Prorroga != null ? Prorroga.Fecha.ToShortDateString() :
                 "Sin prorrogas activas";
+            if (Prorroga != null && Prorroga.Fecha < DateTime.Now) {
+                MessageBox.Show("A caducado el tiempo de prorroga.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+            }
         }
         public async void Buscar()
         {

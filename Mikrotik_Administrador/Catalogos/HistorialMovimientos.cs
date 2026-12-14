@@ -344,7 +344,7 @@ namespace Mikrotik_Administrador.Catalogos
                         }
                         if(PM.IdMikrotik != IdMikrotik)
                         {
-                            MessageBox.Show("El plan de velocidad seleccionado no pertenece al mikrotik donde se va a restaurar el servicio, favor de seleccionar uno.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            MessageBox.Show("El mikrotik enlazo al plan seleccionado no cohincide con el plan ha restaurar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                             return;
                         }
                         NombreServicio = NombreServicio.Trim();
