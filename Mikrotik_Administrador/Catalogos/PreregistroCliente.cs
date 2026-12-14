@@ -25,11 +25,6 @@ namespace Mikrotik_Administrador.Catalogos
         public int IdCliente { get; set; }
         public int IdResponsable { get; set; }
         MK mikrotik;
-        private int IdPlan;
-        private decimal Costo;
-        private int IdMikrotik;
-        private string VelocidadPlan;
-        private string NombrePlan;
         private bool Confirmado = false;
         GMarkerGoogle marcador;
         GMapOverlay capaMarcadores;
@@ -57,201 +52,6 @@ namespace Mikrotik_Administrador.Catalogos
                 BuscarPorCoordenadas(Convert.ToDecimal(txtLatitud.Text), Convert.ToDecimal(txtLongitud.Text));
             }
         }
-
-        private void btnBuscar_Click(object sender, EventArgs e)
-        {
-            if (txtNombrePlan.Text.Trim() == "")
-            {
-                DialogResult resultado = MessageBox.Show("Ha dejado el campo vacio, esto buscara a todos los planes pero puede demorar ¿Quiere continuar?", "Confirmación", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                if (resultado == DialogResult.No)
-                {
-                    return;
-                }
-            }
-            BuscarPlanes();
-        }
-        public void CrearGridView()
-        {
-            dgvPlanes.Columns.Clear();
-            dgvPlanes.AutoGenerateColumns = false;
-            dgvPlanes.EnableHeadersVisualStyles = false;
-            // --- ESTILO DE LOS TÍTULOS (HEADERS) CON TU AZUL LOGO ---
-            dgvPlanes.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(43, 80, 196);
-            dgvPlanes.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.White;
-            dgvPlanes.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
-
-            // --- ESTILO GENERAL DE LAS CELDAS DE TEXTO ---
-            dgvPlanes.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            dgvPlanes.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(194, 196, 205);
-            dgvPlanes.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.Black;
-
-            // --- ESTILO EXCLUSIVO PARA LOS BOTONES DENTRO DEL GRID ---
-            System.Windows.Forms.DataGridViewCellStyle estiloBotones = new System.Windows.Forms.DataGridViewCellStyle();
-            estiloBotones.BackColor = System.Drawing.Color.FromArgb(43, 80, 196);
-            estiloBotones.ForeColor = System.Drawing.Color.White;
-            estiloBotones.SelectionBackColor = System.Drawing.Color.FromArgb(20, 34, 110);
-            estiloBotones.SelectionForeColor = System.Drawing.Color.White;
-            estiloBotones.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
-
-            dgvPlanes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Id",
-                HeaderText = "Id",
-                DataPropertyName = "Id",
-                ReadOnly = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                SortMode = DataGridViewColumnSortMode.Automatic
-            });
-            dgvPlanes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Nombre",
-                HeaderText = "Nombre",
-                DataPropertyName = "Nombre",
-                ReadOnly = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                SortMode = DataGridViewColumnSortMode.Automatic
-            });
-            dgvPlanes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Precio",
-                HeaderText = "Precio",
-                DataPropertyName = "Precio",
-                ReadOnly = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                SortMode = DataGridViewColumnSortMode.Automatic
-            });
-            dgvPlanes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Velocidad",
-                HeaderText = "Velocidad",
-                DataPropertyName = "Velocidad",
-                ReadOnly = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                SortMode = DataGridViewColumnSortMode.Automatic
-            });
-            dgvPlanes.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "PlanDe",
-                HeaderText = "Tipo de plan",
-                DataPropertyName = "PlanDe",
-                ReadOnly = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                SortMode = DataGridViewColumnSortMode.Automatic
-            });
-            DataGridViewButtonColumn btnAsignar = new DataGridViewButtonColumn
-            {
-                Name = "btnAsignar",
-                HeaderText = "Acción",
-                Text = "Asignar",
-                UseColumnTextForButtonValue = true,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                FlatStyle = FlatStyle.Flat,
-                DefaultCellStyle = estiloBotones
-            };
-            dgvPlanes.Columns.Add(btnAsignar);
-            dgvPlanes.AllowUserToAddRows = false;
-        }
-        public void BuscarPlanes()
-        {
-            CrearGridView();
-            btnBuscar.Enabled = false;
-            btnBuscarCoordenadas.Enabled = false;
-            btnLupa.Enabled = false;
-            btnGuardar.Enabled = false;
-            btnCancelarDireccion.Enabled = false;
-            btnAceptarUbicacion.Enabled = false;
-            progressBar1.Style = ProgressBarStyle.Marquee; // La barra empieza a moverse sola
-            progressBar1.MarqueeAnimationSpeed = 30; // Velocidad de la animación
-            btnBuscar.Enabled = false;
-            try
-            {
-                AppRepository obj = new AppRepository();
-                var lista = obj.GetPlanesbyName(txtNombrePlan.Text, null, true).Result;
-                var listaFinal = lista?.ToList() ?? new List<ListPlanesModel>();
-                dgvPlanes.DataSource = new SortableBindingList<ListPlanesModel>(listaFinal);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            finally
-            {
-                progressBar1.Style = ProgressBarStyle.Blocks;
-                progressBar1.Value = 0;
-                btnBuscar.Enabled = true;
-                btnBuscarCoordenadas.Enabled = true;
-                btnLupa.Enabled = true;
-                btnGuardar.Enabled = Confirmado;
-                btnCancelarDireccion.Enabled = Confirmado;
-                btnAceptarUbicacion.Enabled = Confirmado;
-            }
-        }
-
-        private async void dgvPlanes_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-            // Evitar errores si hacen click en el encabezado
-            if (e.RowIndex < 0) return;
-            int Id = (int)dgvPlanes.Rows[e.RowIndex].Cells["Id"].Value;
-            string Plan = (string)dgvPlanes.Rows[e.RowIndex].Cells["Nombre"].Value;
-            bool IsAntena = (bool)dgvPlanes.Rows[e.RowIndex].Cells["PlanDe"].Value.ToString().Contains("Antena");
-            decimal Precio = (decimal)dgvPlanes.Rows[e.RowIndex].Cells["Precio"].Value;
-            switch (dgvPlanes.Columns[e.ColumnIndex].Name)
-            {
-                case "btnAsignar":
-                    if (Plan.Trim() == string.Empty)
-                    {
-                        MessageBox.Show("Solo se pueden asignar planes sin nombre", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        return;
-                    }
-
-                    VentanaCombo m = new VentanaCombo();
-                    m.IdPlan = Id;
-                    if (m.ShowDialog() != DialogResult.OK)
-                    {
-                        MessageBox.Show("Debe seleccionar un mikrotik", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        return;
-                    }
-                    txtMikrotik.Text = m.Nombre;
-                    IdMikrotik = m.IdMikrotik;
-                    if (IsAntena)
-                    {
-                        lblPassword.Visible = false;
-                        txtPassword.Visible = false;
-                        AppRepository obj = new AppRepository();
-                        var listacomments = await Task.Run(() => obj.GetCommentsbyIdMikrotik(m.IdMikrotik));
-                        if (listacomments.Where(x => x.Estatus == "Activo").ToList().Count == 0)
-                        {
-                            MessageBox.Show("No se encontraron commments activos en el mikrotik seleccionado", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return;
-                        }
-                    }
-                    else
-                    {
-                        lblPassword.Visible = true;
-                        txtPassword.Visible = true;
-                        txtPassword.Text = "1234";
-                        MessageBox.Show("Este plan requerira de un password favor de escribirlo", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                    }
-                    IdPlan = Id;
-                    Costo = Precio;
-                    VelocidadPlan = (string)dgvPlanes.Rows[e.RowIndex].Cells["Velocidad"].Value;
-                    NombrePlan = Plan;
-                    foreach (DataGridViewRow r in dgvPlanes.Rows)
-                    {
-                        r.DefaultCellStyle.BackColor = Color.Empty; // Restablece al estilo global/predeterminado
-                    }
-
-                    // 2. Colorear la fila seleccionada
-                    dgvPlanes.Rows[e.RowIndex].DefaultCellStyle.BackColor = Color.PaleGreen;
-
-                    // 3. Opcional: Desmarcar la selección azul por defecto para que el verde se aprecie de inmediato
-                    dgvPlanes.ClearSelection();
-                    break;
-
-            }
-        }
-
         private void btnBuscarCoordenadas_Click(object sender, EventArgs e)
         {
             if ((string.IsNullOrWhiteSpace(txtDireccionOficial.Text)
@@ -266,7 +66,6 @@ namespace Mikrotik_Administrador.Catalogos
             }
             // 1. Cambiar cursor a espera
             this.Cursor = Cursors.WaitCursor;
-            btnBuscar.Enabled = false;
             btnBuscarCoordenadas.Enabled = false;
             btnLupa.Enabled = false;
             btnGuardar.Enabled = false;
@@ -297,7 +96,6 @@ namespace Mikrotik_Administrador.Catalogos
                 {
                     Confirmado = false;
                 }
-                btnBuscar.Enabled = true;
                 btnBuscarCoordenadas.Enabled = true;
                 btnLupa.Enabled = true;
                 btnGuardar.Enabled = Confirmado;
@@ -450,15 +248,24 @@ namespace Mikrotik_Administrador.Catalogos
             btnAceptarUbicacion.Enabled = true;
         }
 
-        private void PreregistroCliente_Load(object sender, EventArgs e)
+        private async void PreregistroCliente_Load(object sender, EventArgs e)
         {
             if(IdCliente != 0)
             {
                 gbDatosCliente.Visible = false;
             }
-           
-            IdPlan = 0;
-            Costo = 0;
+            AppRepository obj = new AppRepository();
+            var listaMikrotiks = await obj.GetMikrotiks();
+
+            // Insertamos un objeto "fantasma" al inicio para el placeholder
+            listaMikrotiks.Insert(0, new ListMikrotikModel { Id = 0, Nombre = "Selecciona un Mikrotik", Estatus = "Activo" });
+
+            // Configuramos el ComboBox
+            CBMikrotiks.DisplayMember = "Nombre"; // Lo que el usuario VE
+            CBMikrotiks.ValueMember = "Id";      // El dato que procesas por DETRÁS
+            CBMikrotiks.DataSource = listaMikrotiks.Where(x => x.Estatus == "Activo").ToList();
+            CBMikrotiks.SelectedIndex = 0;
+
             txtLatitud.Text = "18.68165869879";
             txtLongitud.Text = "-97.64837265014";
             // 1. Configurar el proveedor y modo (Internet)
@@ -491,7 +298,6 @@ namespace Mikrotik_Administrador.Catalogos
         private async void btnGuardar_Click(object sender, EventArgs e)
         {
             int IdUsuarioN = 0;
-            btnBuscar.Enabled = false;
             btnBuscarCoordenadas.Enabled = false;
             btnLupa.Enabled = false;
             btnGuardar.Enabled = false;
@@ -501,13 +307,13 @@ namespace Mikrotik_Administrador.Catalogos
             progressBar1.MarqueeAnimationSpeed = 30; // Velocidad de la animación
             try
             {
-                if (gbDatosCliente.Visible == true && txtNombreCliente.Text.Trim() == string.Empty)
+                if (gbDatosCliente.Visible == true && txtTitular.Text.Trim() == string.Empty)
                 {
                     MessageBox.Show("Por favor, completa todos los campos antes de guardar.", "Campos incompletos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 if (txtDireccionOficial.Text.Trim() == string.Empty || txtLatitud.Text.Trim() == string.Empty || txtLongitud.Text.Trim() == string.Empty
-                || txtNombreServicio.Text.Trim() == string.Empty || txtDireccion.Text.Trim() == string.Empty)
+                || txtServicio.Text.Trim() == string.Empty || txtDireccion.Text.Trim() == string.Empty)
                 {
                     MessageBox.Show("Por favor, completa todos los campos antes de guardar.", "Campos incompletos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
@@ -519,18 +325,19 @@ namespace Mikrotik_Administrador.Catalogos
                     MessageBox.Show("Se requiere los datos de latitud y longitud", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
-                if (txtPassword.Visible && txtPassword.Text.Trim() == string.Empty)
-                {
-                    MessageBox.Show("Por favor, ingresa un password para el plan seleccionado.", "Password requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
                 AppRepository obj = new AppRepository();
                 if(gbDatosCliente.Visible == true)
                 {
-                    var result = obj.GetClientesbyName(txtNombreCliente.Text.Trim(), 0).Result;
-                    if (result.Count > 0)
+                    var result = obj.GetClienteExistente((int)CBMikrotiks.SelectedValue, 
+                        txtNegocio.Text.Trim(),
+                        txtTitular.Text.Trim(),
+                        txtServicio.Text.Trim()).Result;
+                    if (result.Id != 0)
                     {
-                        MessageBox.Show("Ya existe un cliente con el mismo nombre", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        string mensajeexistente = txtNegocio.Text.Trim() == result.Negocio ?
+                            "negocio" : txtTitular.Text.Trim() == result.Titular ?
+                            "titular" : "servicio";
+                        MessageBox.Show("Ya existe un "+ mensajeexistente + " con el mismo nombre", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
                 }
@@ -543,32 +350,17 @@ namespace Mikrotik_Administrador.Catalogos
                     if (ubicacion.ShowDialog() != DialogResult.OK)
                     { return; }
                 }
-                if (IdPlan == 0)
+                if ((int)CBPlanes.SelectedValue == 0)
                 {
                     MessageBox.Show("Por favor, selecciona un plan antes de guardar.", "Plan no seleccionado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                if (Costo == 0)
-                {
-                    MessageBox.Show("Por favor, selecciona un plan que tenga un costo disponible, para iniciar su servicio.", "Plan no seleccionado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-                bool IsAntena = txtPassword.Visible == true ? false : true;
-                List<ListUsuariosGeneralModel> UsuariosGeneral = obj.GetUsuariosMikrotiksByName(txtNombreServicio.Text.Trim(), IdMikrotik, IsAntena).Result.ToList();
-                if (UsuariosGeneral.Count > 0)
-                {
-                    MessageBox.Show("Ya existe un servicio con el mismo nombre en el mikrotik seleccionado", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-                if (IdMikrotik == 0)
-                {
-                    MessageBox.Show("No se detecto el mikrotik ha asignar.", "Mikrotik no seleccionado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
+                var DatosPlan = obj.GetPlanById((int)CBPlanes.SelectedValue).Result;
+                
                 string comment = string.Empty;
-                if (txtPassword.Visible == false)//es antena si sale false
+                if (DatosPlan.IsAntena)
                 {
-                    var listacomments = await Task.Run(() => obj.GetCommentsbyIdMikrotik(IdMikrotik));
+                    var listacomments = await Task.Run(() => obj.GetCommentsbyIdMikrotik(DatosPlan.IdMikrotik));
                     if (listacomments.Where(x => x.Estatus == "Activo").ToList().Count == 0)
                     {
                         MessageBox.Show("No se encontraron commments activos en el mikrotik seleccionado", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -590,7 +382,7 @@ namespace Mikrotik_Administrador.Catalogos
                     mikrotik = null;
                 }
                 MikrotikModel mikro = new MikrotikModel();
-                mikro = obj.GetMikrotikById(IdMikrotik).Result;
+                mikro = obj.GetMikrotikById(DatosPlan.IdMikrotik).Result;
                 if (mikro.Estatus == false)
                 {
                     MessageBox.Show("El Mikrotik " + mikro.Nombre + " está desactivado, por favor activelo para continuar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -608,31 +400,31 @@ namespace Mikrotik_Administrador.Catalogos
                     return;
                 }
 
-                if (txtPassword.Visible == false)//es antena si sale false
+                if (DatosPlan.IsAntena)
                 {
                     //Procesos para introducir en antena
-                    string ExisteEnQueue = mikrotik.VerIdQueue(txtNombreServicio.Text.Trim());
+                    string ExisteEnQueue = mikrotik.VerIdQueue(txtServicio.Text.Trim());
                     if (ExisteEnQueue != string.Empty)
                     {
                         MessageBox.Show("Ya existe un servicio con el mismo nombre en el mikrotik seleccionado y no esta informado el sistema", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
                     List<Antenas> ExisteEnAntenas = new List<Antenas>();
-                    ExisteEnAntenas = mikrotik.VerAntenasbyComment(txtNombreServicio.Text.Trim());
+                    ExisteEnAntenas = mikrotik.VerAntenasbyComment(txtServicio.Text.Trim());
                     if (ExisteEnAntenas.Count() > 0)
                     {
-                        MessageBox.Show("Ya existe un servicio con el mismo nombre en el mikrotik seleccionado", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("Ya existe un servicio con el mismo nombre en el mikrotik seleccionado y no esta informado el sistema", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
                     string IPDisponible = string.Empty;
-                    var listwiriless = obj.GetWirelessbyIdMikrotik(IdMikrotik, true).Result;
+                    var listwiriless = obj.GetWirelessbyIdMikrotik(DatosPlan.IdMikrotik, true).Result;
                     if (listwiriless.Count() == 0)
                     {
                         MessageBox.Show("Se han acompletado todos los addreslist disponibles para antena, crear más para confirmar el cambio en el mikrotik " + mikro.Nombre + " favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
                 buscaotraipAntena:
-                     IPDisponible = obj.GetIPDisponible(IdMikrotik, true, IPDisponible).Result;
+                     IPDisponible = obj.GetIPDisponible(DatosPlan.IdMikrotik, true, IPDisponible).Result;
                     if (IPDisponible != string.Empty)
                     {
                         //Checamos que no exista el ip que continua, si existe mandaremos una mensaje para que lo revisen
@@ -644,7 +436,7 @@ namespace Mikrotik_Administrador.Catalogos
                             HistorialMovimientosModel H = new HistorialMovimientosModel
                             {
                                 Id = 0,
-                                Descripcion = "Ya se encuentra registrado el ip " + IPDisponible + " para antena, en el mikrotik " + txtMikrotik.Text + " y no esta informado el sistema favor de revisar",
+                                Descripcion = "Ya se encuentra registrado el ip " + IPDisponible + " para antena, en el mikrotik " + CBMikrotiks.SelectedText + " y no esta informado el sistema favor de revisar",
                                 Pagina = "PreRegistroCliente",
                                 IdUsuario = IdResponsable,
                                 Estatus = true
@@ -658,10 +450,12 @@ namespace Mikrotik_Administrador.Catalogos
                             {
                                 ClienteModel cliente = new ClienteModel();
                                 cliente.Id = 0;
-                                cliente.Nombre = txtNombreCliente.Text.Trim();
+                                cliente.Negocio = txtNegocio.Text.Trim();
+                                cliente.Titular = txtTitular.Text.Trim();
                                 cliente.Correo = txtCorreo.Text.Trim();
                                 cliente.Telefono1 = txtTelefono1.Text.Trim();
                                 cliente.Telefono2 = txtTelefono2.Text.Trim();
+                                cliente.TitularAnterior = txtTitular.Text.Trim();
                                 IdCliente = obj.SaveCliente(cliente).Result;
                                 if (IdCliente == 0)
                                 {
@@ -672,18 +466,18 @@ namespace Mikrotik_Administrador.Catalogos
                          
                             //No existe en firewall ni en queue, se procede a introducirlo
                             //Insertamos en mikrotik
-                            bool r = mikrotik.CrearSimpleQueue(txtNombreServicio.Text.Trim(), IPDisponible, VelocidadPlan, comment);
-                            bool r2 = mikrotik.AgregarAntena(comment, IPDisponible, txtNombreServicio.Text.Trim(), true);
+                            bool r = mikrotik.CrearSimpleQueue(txtServicio.Text.Trim(), IPDisponible, DatosPlan.Velocidad, comment);
+                            bool r2 = mikrotik.AgregarAntena(comment, IPDisponible, txtServicio.Text.Trim(), true);
                             ExisteEnAntenas = new List<Antenas>();
                             ExisteEnAntenas = mikrotik.VerAntenasbyAddress(IPDisponible);
                             UsuariosGeneralModel objuser = new UsuariosGeneralModel();
-                            objuser.IdMikrotik = IdMikrotik;
-                            objuser.Nombre = txtNombreServicio.Text.Trim();
+                            objuser.IdMikrotik = DatosPlan.IdMikrotik;
+                            objuser.Nombre = txtServicio.Text.Trim();
                             objuser.Address = IPDisponible;
                             objuser.IdInterno = ExisteEnAntenas.First().id;
                             objuser.Estatus = "Inactivo";
                             objuser.Id = 0;
-                            objuser.IdPlan = IdPlan;
+                            objuser.IdPlan = DatosPlan.Id;
                             IdUsuarioN = obj.SaveUsuariosNuevo(objuser, IdResponsable, IdCliente).Result;
                             mikrotik.CambiarEstatusAntena(objuser.IdInterno, "Activo");
                             mikrotik.CambiarEstatusQueues(objuser.Nombre, "Activo");
@@ -699,7 +493,7 @@ namespace Mikrotik_Administrador.Catalogos
                     }
                     else
                     {
-                        listwiriless = obj.GetWirelessbyIdMikrotik(IdMikrotik, true).Result;
+                        listwiriless = obj.GetWirelessbyIdMikrotik(DatosPlan.IdMikrotik, true).Result;
                         if (listwiriless.Count() == 0)
                         {
                             MessageBox.Show("Se han acompletado todos los addreslist disponibles para antena, crear más para confirmar el cambio en el mikrotik " + mikro.Nombre + " favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -714,16 +508,16 @@ namespace Mikrotik_Administrador.Catalogos
                 }
                 else
                 {
-                    string IdPlanInterno = mikrotik.BuscarPerfil(NombrePlan);
+                    string IdPlanInterno = mikrotik.BuscarPerfil(DatosPlan.Nombre);
                     if (IdPlanInterno == string.Empty)
                     {
                         MessageBox.Show("No se logro extraer el perfil del plan " +
-                            NombrePlan
+                            DatosPlan.Nombre
                             + " para la solicitud asignada en el mikrotik, es posible que lo hayan borrado fuera del sistema. Favor de revisar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
                     //Procesos para introducir en fibra
-                    List<Fibra> ExisteEnFibra = mikrotik.VerFibra(txtNombreServicio.Text.Trim());
+                    List<Fibra> ExisteEnFibra = mikrotik.VerFibra(txtServicio.Text.Trim());
                     if (ExisteEnFibra.Count() > 0)
                     {
                         MessageBox.Show("Ya existe un servicio con el mismo nombre en el mikrotik seleccionado y no esta informado el sistema", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -731,7 +525,7 @@ namespace Mikrotik_Administrador.Catalogos
                     }
                     string IPDisponibleFibra = string.Empty;
                 buscaotraipFibra:
-                     IPDisponibleFibra = obj.GetIPDisponible(IdMikrotik, false, IPDisponibleFibra).Result;
+                     IPDisponibleFibra = obj.GetIPDisponible(DatosPlan.IdMikrotik, false, IPDisponibleFibra).Result;
 
                     if (IPDisponibleFibra != string.Empty)
                     {
@@ -741,7 +535,7 @@ namespace Mikrotik_Administrador.Catalogos
                             HistorialMovimientosModel H = new HistorialMovimientosModel
                             {
                                 Id = 0,
-                                Descripcion = "Ya se encuentra registrado el ip " + IPDisponibleFibra + " para fibra, en el mikrotik " + txtMikrotik.Text + " y no esta informado el sistema favor de revisar",
+                                Descripcion = "Ya se encuentra registrado el ip " + IPDisponibleFibra + " para fibra, en el mikrotik " + CBMikrotiks.SelectedText + " y no esta informado el sistema favor de revisar",
                                 Pagina = "Preregistro Cliente",
                                 IdUsuario = IdResponsable,
                                 Estatus = true
@@ -758,10 +552,12 @@ namespace Mikrotik_Administrador.Catalogos
                             {
                                 ClienteModel cliente = new ClienteModel();
                                 cliente.Id = 0;
-                                cliente.Nombre = txtNombreCliente.Text.Trim();
+                                cliente.Negocio = txtNegocio.Text.Trim();
+                                cliente.Titular = txtTitular.Text.Trim();
                                 cliente.Correo = txtCorreo.Text.Trim();
                                 cliente.Telefono1 = txtTelefono1.Text.Trim();
                                 cliente.Telefono2 = txtTelefono2.Text.Trim();
+                                cliente.TitularAnterior = txtTitular.Text.Trim();
                                 IdCliente = obj.SaveCliente(cliente).Result;
                                 if (IdCliente == 0)
                                 {
@@ -770,15 +566,15 @@ namespace Mikrotik_Administrador.Catalogos
                                 }
                             }
                             
-                            string idCreado = mikrotik.CrearFibra(txtNombreServicio.Text, IPDisponibleFibra, NombrePlan, txtPassword.Text);
+                            string idCreado = mikrotik.CrearFibra(txtServicio.Text, IPDisponibleFibra, DatosPlan.Nombre, txtClave.Text.Trim() == string.Empty ? "1234": txtClave.Text.Trim());
                             UsuariosGeneralModel objuser = new UsuariosGeneralModel();
-                            objuser.IdMikrotik = IdMikrotik;
-                            objuser.Nombre = txtNombreServicio.Text.Trim();
+                            objuser.IdMikrotik = DatosPlan.IdMikrotik;
+                            objuser.Nombre = txtServicio.Text.Trim();
                             objuser.Address = IPDisponibleFibra;
                             objuser.IdInterno = idCreado;
                             objuser.Estatus = "Inactivo";
                             objuser.Id = 0;
-                            objuser.IdPlan = IdPlan;
+                            objuser.IdPlan = DatosPlan.Id;
                             IdUsuarioN = obj.SaveUsuariosNuevo(objuser, IdResponsable, IdCliente).Result;
                             mikrotik.CambiarEstatusFibra(objuser.IdInterno, "Activo");
                             HistorialMovimientosModel H = new HistorialMovimientosModel
@@ -793,7 +589,7 @@ namespace Mikrotik_Administrador.Catalogos
                     }
                     else
                     {
-                        var listPools = obj.GetPoolsbyIdMikrotik(IdMikrotik, true).Result;
+                        var listPools = obj.GetPoolsbyIdMikrotik(DatosPlan.IdMikrotik, true).Result;
                         if (listPools.Count() == 0)
                         {
                             MessageBox.Show("Se han acompletado todos los pool disponibles para fibra, crear más para confirmar el cambio en el mikrotik " + mikro.Nombre + " favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -811,7 +607,7 @@ namespace Mikrotik_Administrador.Catalogos
                 ub.Direccion_Oficial = txtDireccionOficial.Text.Trim();
                 ub.Latitud = txtLatitud.Text.Trim();
                 ub.Longitud = txtLongitud.Text.Trim();
-                ub.IdMikrotik = IdMikrotik;
+                ub.IdMikrotik = DatosPlan.IdMikrotik;
                 ub.IdUsuario = IdUsuarioN;
                 ub.Id = 0;
                 var resub = obj.SaveUbicacion(ub).Result;
@@ -834,12 +630,64 @@ namespace Mikrotik_Administrador.Catalogos
             {
                 progressBar1.Style = ProgressBarStyle.Blocks;
                 progressBar1.Value = 0;
-                btnBuscar.Enabled = true;
                 btnBuscarCoordenadas.Enabled = true;
                 btnLupa.Enabled = true;
                 btnGuardar.Enabled = Confirmado;
                 btnCancelarDireccion.Enabled = Confirmado;
                 btnAceptarUbicacion.Enabled = Confirmado;
+            }
+        }
+
+        private async void CBMikrotiks_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            CBPlanes.DataSource = null;
+            CBPlanes.Items.Clear();
+            CBPlanes.Enabled = false;
+
+            txtClave.Enabled = false;
+            txtClave.Text = string.Empty;
+            lblInfoPlan.Text = "Información de plan: Costo $0.00, Velocidad 0M/0M";
+            if (CBMikrotiks.SelectedIndex > 0 && CBMikrotiks.SelectedValue is int idMikrotik)
+            {
+                AppRepository obj = new AppRepository();
+                var listaPlanes = await obj.GetPlanesByIdMikrotik(idMikrotik);
+                listaPlanes.Insert(0, new PlanModel { Id = 0, Nombre = "Selecciona un plan", Estatus = true, IsAntena = false });
+
+                var planesActivos = listaPlanes.Where(x => x.Estatus == true && x.Precio > 0).ToList();
+
+                // Evitamos que dispare lógica a medias mientras cambiamos el DataSource
+                CBPlanes.SelectedIndexChanged -= CBPlanes_SelectedIndexChanged;
+                try
+                {
+                    CBPlanes.DisplayMember = "Nombre";
+                    CBPlanes.ValueMember = "Id";
+                    CBPlanes.DataSource = planesActivos;
+                    CBPlanes.SelectedIndex = 0;
+                }
+                finally
+                {
+                    CBPlanes.SelectedIndexChanged += CBPlanes_SelectedIndexChanged;
+                }
+
+                CBPlanes.Enabled = true;
+            }
+        }
+
+        private void CBPlanes_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            txtClave.Enabled = false;
+            txtClave.Text = string.Empty;
+            lblInfoPlan.Text = "Información de plan: Costo $0.00, Velocidad 0M/0M";
+            if (CBPlanes.SelectedIndex > 0 && CBPlanes.SelectedItem is PlanModel planSeleccionado && planSeleccionado.Id > 0)
+            {
+                bool esAntena = planSeleccionado.IsAntena;
+                lblInfoPlan.Text = "Información de plan:" +
+                    "Costo $"+planSeleccionado.Precio.ToString()+
+                    ", Velocidad "+ planSeleccionado.Velocidad;
+                if (!esAntena)
+                {
+                    txtClave.Enabled = true;
+                }
             }
         }
     }

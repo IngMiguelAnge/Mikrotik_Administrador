@@ -61,7 +61,7 @@ namespace Mikrotik_Administrador
             try
             {
                 AppRepository obj = new AppRepository();
-                var lista = await Task.Run(() => obj.GetClientesbyName(txtCliente.Text, IdMikrotik));
+                var lista = await Task.Run(() => obj.GetClientesbyName(IdMikrotik, txtNegocio.Text, txtTitular.Text, txtServicio.Text));
                 var listaFinal = lista?.ToList() ?? new List<ListClientesModel>();
                 DGVClientes.DataSource = new SortableBindingList<ListClientesModel>(listaFinal);
              
@@ -111,9 +111,18 @@ namespace Mikrotik_Administrador
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
             {
-                Name = "Nombre",
-                HeaderText = "Cliente",
-                DataPropertyName = "Nombre",
+                Name = "Negocio",
+                HeaderText = "Negocio",
+                DataPropertyName = "Negocio",
+                ReadOnly = true,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
+                SortMode = DataGridViewColumnSortMode.Automatic
+            });
+            DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Titular",
+                HeaderText = "Titular",
+                DataPropertyName = "Titular",
                 ReadOnly = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
@@ -179,7 +188,7 @@ namespace Mikrotik_Administrador
                 MessageBox.Show("Por favor, selecciona un Mikrotik.");
                 return;
             }
-            if (txtCliente.Text.Trim() == "")
+            if (txtTitular.Text.Trim() == "")
             {
                 DialogResult resultado = MessageBox.Show("Ha dejado el campo vacio, esto buscara a todos los clientes pero puede demorar ¿Quiere continuar?", "Confirmación", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (resultado == DialogResult.No)

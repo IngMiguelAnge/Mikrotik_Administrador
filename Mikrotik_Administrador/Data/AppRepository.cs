@@ -3434,6 +3434,34 @@ namespace Mikrotik_Administrador.Data
             }
             return response;
         }
+        public async Task<List<PlanModel>> GetPlanesByIdMikrotik(int IdMikrotik)
+        {
+            List<PlanModel> list = new List<PlanModel>();
+            try
+            {
+                using (SqlConnection sql = new SqlConnection(MikrotikConnection))
+                {
+                    using (SqlCommand cmd = new SqlCommand("GetPlanesByIdMikrotik", sql))
+                    {
+                        cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                        cmd.Parameters.Add(new SqlParameter("@IdMikrotik", IdMikrotik));
+                        await sql.OpenAsync().ConfigureAwait(false);
+                        using (var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false))
+                        {
+                            while (await reader.ReadAsync().ConfigureAwait(false))
+                            {
+                                list.Add(MapToPlan(reader));
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                list = null;
+            }
+            return list;
+        }
         public async Task<PlanModel> GetPlanByIdUsuarioM(int IdUsuarioM)
         {
             PlanModel response = new PlanModel();
@@ -4754,12 +4782,42 @@ namespace Mikrotik_Administrador.Data
             return new ListClientesModel()
             {
                 Id = (int)reader["Id"],
-                Nombre = (string)reader["Nombre"],
+                Negocio = (string)reader["Negocio"],
+                Titular = (string)reader["Titular"],
                 Estatus = (string)reader["Estatus"],
                 TotalServicios = Convert.IsDBNull(reader["TotalServicios"]) ? 0 : (int)reader["TotalServicios"],
             };
         }
-        public async Task<List<ListClientesModel>> GetClientesbyName(string Nombre, int IdMikrotik)
+        public async Task<List<ListClientesModel>> GetClientesbyNegocio(string Negocio, int IdMikrotik)
+        {
+            List<ListClientesModel> list = new List<ListClientesModel>();
+            try
+            {
+                using (SqlConnection sql = new SqlConnection(MikrotikConnection))
+                {
+                    using (SqlCommand cmd = new SqlCommand("GetClientesbyNegocio", sql))
+                    {
+                        cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                        cmd.Parameters.Add(new SqlParameter("@Negocio", Negocio));
+                        cmd.Parameters.Add(new SqlParameter("@IdMikrotik", IdMikrotik));
+
+                        await sql.OpenAsync().ConfigureAwait(false);
+                        using (var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false))
+                        {
+                            while (await reader.ReadAsync().ConfigureAwait(false))
+                            {
+                                list.Add(MapToClientes(reader));
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+            return list;
+        }
+        public async Task<List<ListClientesModel>> GetClientesbyName(int IdMikrotik, string Negocio, string Titular, string Servicio)
         {
             List<ListClientesModel> list = new List<ListClientesModel>();
             try
@@ -4769,9 +4827,10 @@ namespace Mikrotik_Administrador.Data
                     using (SqlCommand cmd = new SqlCommand("GetClientesbyName", sql))
                     {
                         cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                        cmd.Parameters.Add(new SqlParameter("@Nombre", Nombre));
                         cmd.Parameters.Add(new SqlParameter("@IdMikrotik", IdMikrotik));
-
+                        cmd.Parameters.Add(new SqlParameter("@Negocio", Negocio));
+                        cmd.Parameters.Add(new SqlParameter("@Titular", Titular));
+                        cmd.Parameters.Add(new SqlParameter("@Servicio", Servicio));
                         await sql.OpenAsync().ConfigureAwait(false);
                         using (var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false))
                         {
@@ -4818,15 +4877,62 @@ namespace Mikrotik_Administrador.Data
             }
             return response;
         }
+        public async Task<ClienteyServicioModel> GetClienteExistente(int IdMikrotik, string Negocio, string Titular, string Servicio)
+        {
+            ClienteyServicioModel response = new ClienteyServicioModel();
+            List<ClienteyServicioModel> list = new List<ClienteyServicioModel>();
+            try
+            {
+                using (SqlConnection sql = new SqlConnection(MikrotikConnection))
+                {
+                    using (SqlCommand cmd = new SqlCommand("GetClienteExistente", sql))
+                    {
+                        cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                        cmd.Parameters.Add(new SqlParameter("@IdMikrotik", IdMikrotik));
+                        cmd.Parameters.Add(new SqlParameter("@Negocio", Negocio));
+                        cmd.Parameters.Add(new SqlParameter("@Titular", Titular));
+                        cmd.Parameters.Add(new SqlParameter("@Servicio", Servicio));
+                        await sql.OpenAsync().ConfigureAwait(false);
+                        using (var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false))
+                        {
+                            while (await reader.ReadAsync().ConfigureAwait(false))
+                            {
+                                list.Add(MapToClienteyServicio(reader));
+                            }
+                            response = list.Count() > 0 ? list[0] : null;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response = null;
+            }
+            return response;
+        }
         private ClienteModel MapToCliente(SqlDataReader reader)
         {
             return new ClienteModel()
             {
                 Id = (int)reader["Id"],
-                Nombre = (string)reader["Nombre"],
+                Negocio = (string)reader["Negocio"],
+                Titular = (string)reader["Titular"],
                 Telefono1 = Convert.IsDBNull(reader["Telefono1"]) ? string.Empty : (string)reader["Telefono1"],
                 Telefono2 = Convert.IsDBNull(reader["Telefono2"]) ? string.Empty : (string)reader["Telefono2"],
                 Correo = Convert.IsDBNull(reader["Correo"]) ? string.Empty : (string)reader["Correo"],
+                TitularAnterior = (string)reader["TitularAnterior"],
+                Estatus = (bool)reader["Estatus"],
+            };
+        }
+        private ClienteyServicioModel MapToClienteyServicio(SqlDataReader reader)
+        {
+            return new ClienteyServicioModel()
+            {
+                Id = (int)reader["Id"],
+                Negocio = (string)reader["Negocio"],
+                Titular = (string)reader["Titular"],
+                IdServicio = (int)reader["Id"],
+                Servicio = (string)reader["Servicio"],
             };
         }
         public async Task<int> SaveCliente(ClienteModel Cliente)
@@ -4839,10 +4945,12 @@ namespace Mikrotik_Administrador.Data
                     {
                         cmd.CommandType = System.Data.CommandType.StoredProcedure;
                         cmd.Parameters.Add(new SqlParameter("@Id", Cliente.Id));
-                        cmd.Parameters.Add(new SqlParameter("@Nombre", Cliente.Nombre));
+                        cmd.Parameters.Add(new SqlParameter("@Negocio", Cliente.Negocio));
+                        cmd.Parameters.Add(new SqlParameter("@Titular", Cliente.Titular));
                         cmd.Parameters.Add(new SqlParameter("@Correo", Cliente.Correo));
                         cmd.Parameters.Add(new SqlParameter("@Telefono1", Cliente.Telefono1));
                         cmd.Parameters.Add(new SqlParameter("@Telefono2", Cliente.Telefono2));
+                        cmd.Parameters.Add(new SqlParameter("@TitularAnterior", Cliente.TitularAnterior));
                         SqlParameter outputParam = new SqlParameter("@VResp", System.Data.SqlDbType.Int)
                         {
                             Direction = System.Data.ParameterDirection.Output

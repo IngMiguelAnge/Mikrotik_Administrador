@@ -417,6 +417,7 @@
     <Compile Include="Items\Servicio.Designer.cs">
       <DependentUpon>Servicio.cs</DependentUpon>
     </Compile>
+    <Compile Include="Model\ClienteyServicioModel.cs" />
     <Compile Include="Model\DescripcionExtrasModel.cs" />
     <Compile Include="Model\DescripcionMensualidadesModel.cs" />
     <Compile Include="Model\ExtrasDeudorModel.cs" />

@@ -28,34 +28,31 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(PreregistroCliente));
             this.tblMainLayout = new System.Windows.Forms.TableLayoutPanel();
             this.gbDatosCliente = new System.Windows.Forms.GroupBox();
             this.tblDatosCliente = new System.Windows.Forms.TableLayoutPanel();
-            this.lblMensaje1 = new System.Windows.Forms.Label();
-            this.txtNombreCliente = new System.Windows.Forms.TextBox();
+            this.lblNegocio = new System.Windows.Forms.Label();
+            this.txtNegocio = new System.Windows.Forms.TextBox();
+            this.lblTitular = new System.Windows.Forms.Label();
+            this.txtTitular = new System.Windows.Forms.TextBox();
             this.lblCorreo = new System.Windows.Forms.Label();
             this.txtCorreo = new System.Windows.Forms.TextBox();
-            this.lblMensaje3 = new System.Windows.Forms.Label();
+            this.lblTelefono1 = new System.Windows.Forms.Label();
             this.txtTelefono1 = new System.Windows.Forms.TextBox();
-            this.lblMensaje4 = new System.Windows.Forms.Label();
+            this.lblTelefono2 = new System.Windows.Forms.Label();
             this.txtTelefono2 = new System.Windows.Forms.TextBox();
             this.gbPlanes = new System.Windows.Forms.GroupBox();
             this.tblPlanes = new System.Windows.Forms.TableLayoutPanel();
-            this.lblNombre = new System.Windows.Forms.Label();
-            this.txtNombrePlan = new System.Windows.Forms.TextBox();
-            this.btnBuscar = new System.Windows.Forms.Button();
-            this.progressBar1 = new System.Windows.Forms.ProgressBar();
-            this.llbNombreUsuario = new System.Windows.Forms.Label();
-            this.txtNombreServicio = new System.Windows.Forms.TextBox();
-            this.panelContenedor = new System.Windows.Forms.Panel();
-            this.dgvPlanes = new System.Windows.Forms.DataGridView();
-            this.lblMikrotikSeleccionado = new System.Windows.Forms.Label();
-            this.txtMikrotik = new System.Windows.Forms.TextBox();
-            this.lblPassword = new System.Windows.Forms.Label();
-            this.txtPassword = new System.Windows.Forms.TextBox();
+            this.lblMikrotik = new System.Windows.Forms.Label();
+            this.CBMikrotiks = new System.Windows.Forms.ComboBox();
+            this.lblPlan = new System.Windows.Forms.Label();
+            this.CBPlanes = new System.Windows.Forms.ComboBox();
+            this.lblInfoPlan = new System.Windows.Forms.Label();
+            this.lblServicio = new System.Windows.Forms.Label();
+            this.txtServicio = new System.Windows.Forms.TextBox();
+            this.lblClave = new System.Windows.Forms.Label();
+            this.txtClave = new System.Windows.Forms.TextBox();
             this.gbUbicacion = new System.Windows.Forms.GroupBox();
             this.tblUbicacion = new System.Windows.Forms.TableLayoutPanel();
             this.lblCalle = new System.Windows.Forms.Label();
@@ -73,6 +70,7 @@
             this.lblDireccionSugerida = new System.Windows.Forms.Label();
             this.txtDireccionSugerida = new System.Windows.Forms.TextBox();
             this.panelBotones = new System.Windows.Forms.Panel();
+            this.progressBar1 = new System.Windows.Forms.ProgressBar();
             this.btnAceptarUbicacion = new System.Windows.Forms.Button();
             this.btnCancelarDireccion = new System.Windows.Forms.Button();
             this.btnLupa = new System.Windows.Forms.Button();
@@ -83,8 +81,6 @@
             this.tblDatosCliente.SuspendLayout();
             this.gbPlanes.SuspendLayout();
             this.tblPlanes.SuspendLayout();
-            this.panelContenedor.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvPlanes)).BeginInit();
             this.gbUbicacion.SuspendLayout();
             this.tblUbicacion.SuspendLayout();
             this.pnlGPS.SuspendLayout();
@@ -105,14 +101,15 @@
             this.tblMainLayout.Padding = new System.Windows.Forms.Padding(10);
             this.tblMainLayout.RowCount = 4;
             this.tblMainLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.tblMainLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 55F));
-            this.tblMainLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 45F));
+            this.tblMainLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tblMainLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tblMainLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 50F));
             this.tblMainLayout.Size = new System.Drawing.Size(1100, 800);
             this.tblMainLayout.TabIndex = 0;
             // 
             // gbDatosCliente
             // 
+            this.gbDatosCliente.AutoSize = true;
             this.gbDatosCliente.Controls.Add(this.tblDatosCliente);
             this.gbDatosCliente.Dock = System.Windows.Forms.DockStyle.Fill;
             this.gbDatosCliente.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
@@ -120,134 +117,156 @@
             this.gbDatosCliente.Location = new System.Drawing.Point(13, 13);
             this.gbDatosCliente.Name = "gbDatosCliente";
             this.gbDatosCliente.Padding = new System.Windows.Forms.Padding(10);
-            this.gbDatosCliente.Size = new System.Drawing.Size(1074, 135);
+            this.gbDatosCliente.Size = new System.Drawing.Size(1074, 247);
             this.gbDatosCliente.TabIndex = 0;
             this.gbDatosCliente.TabStop = false;
             this.gbDatosCliente.Text = "Datos Personales del Cliente";
             // 
             // tblDatosCliente
             // 
+            this.tblDatosCliente.AutoSize = true;
             this.tblDatosCliente.ColumnCount = 2;
             this.tblDatosCliente.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tblDatosCliente.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tblDatosCliente.Controls.Add(this.lblMensaje1, 0, 0);
-            this.tblDatosCliente.Controls.Add(this.txtNombreCliente, 0, 1);
-            this.tblDatosCliente.Controls.Add(this.lblCorreo, 1, 0);
-            this.tblDatosCliente.Controls.Add(this.txtCorreo, 1, 1);
-            this.tblDatosCliente.Controls.Add(this.lblMensaje3, 0, 2);
-            this.tblDatosCliente.Controls.Add(this.txtTelefono1, 0, 3);
-            this.tblDatosCliente.Controls.Add(this.lblMensaje4, 1, 2);
-            this.tblDatosCliente.Controls.Add(this.txtTelefono2, 1, 3);
+            this.tblDatosCliente.Controls.Add(this.lblNegocio, 0, 0);
+            this.tblDatosCliente.Controls.Add(this.txtNegocio, 0, 1);
+            this.tblDatosCliente.Controls.Add(this.lblTitular, 1, 0);
+            this.tblDatosCliente.Controls.Add(this.txtTitular, 1, 1);
+            this.tblDatosCliente.Controls.Add(this.lblCorreo, 0, 2);
+            this.tblDatosCliente.Controls.Add(this.txtCorreo, 0, 3);
+            this.tblDatosCliente.Controls.Add(this.lblTelefono1, 1, 2);
+            this.tblDatosCliente.Controls.Add(this.txtTelefono1, 1, 3);
+            this.tblDatosCliente.Controls.Add(this.lblTelefono2, 0, 4);
+            this.tblDatosCliente.Controls.Add(this.txtTelefono2, 0, 5);
             this.tblDatosCliente.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tblDatosCliente.Location = new System.Drawing.Point(10, 36);
             this.tblDatosCliente.Name = "tblDatosCliente";
-            this.tblDatosCliente.RowCount = 4;
+            this.tblDatosCliente.RowCount = 6;
             this.tblDatosCliente.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tblDatosCliente.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tblDatosCliente.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tblDatosCliente.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.tblDatosCliente.Size = new System.Drawing.Size(1054, 89);
+            this.tblDatosCliente.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tblDatosCliente.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tblDatosCliente.Size = new System.Drawing.Size(1054, 201);
             this.tblDatosCliente.TabIndex = 0;
             // 
-            // lblMensaje1
+            // lblNegocio
             // 
-            this.lblMensaje1.AutoSize = true;
-            this.lblMensaje1.Location = new System.Drawing.Point(3, 0);
-            this.lblMensaje1.Name = "lblMensaje1";
-            this.lblMensaje1.Size = new System.Drawing.Size(101, 28);
-            this.lblMensaje1.TabIndex = 0;
-            this.lblMensaje1.Text = "*Nombre:";
+            this.lblNegocio.AutoSize = true;
+            this.lblNegocio.Location = new System.Drawing.Point(3, 0);
+            this.lblNegocio.Name = "lblNegocio";
+            this.lblNegocio.Size = new System.Drawing.Size(102, 28);
+            this.lblNegocio.TabIndex = 0;
+            this.lblNegocio.Text = "*Negocio:";
             // 
-            // txtNombreCliente
+            // txtNegocio
             // 
-            this.txtNombreCliente.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtNombreCliente.Location = new System.Drawing.Point(3, 31);
-            this.txtNombreCliente.Name = "txtNombreCliente";
-            this.txtNombreCliente.Size = new System.Drawing.Size(521, 33);
-            this.txtNombreCliente.TabIndex = 1;
+            this.txtNegocio.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtNegocio.Location = new System.Drawing.Point(3, 31);
+            this.txtNegocio.Name = "txtNegocio";
+            this.txtNegocio.Size = new System.Drawing.Size(521, 33);
+            this.txtNegocio.TabIndex = 1;
+            // 
+            // lblTitular
+            // 
+            this.lblTitular.AutoSize = true;
+            this.lblTitular.Location = new System.Drawing.Point(530, 0);
+            this.lblTitular.Name = "lblTitular";
+            this.lblTitular.Size = new System.Drawing.Size(84, 28);
+            this.lblTitular.TabIndex = 2;
+            this.lblTitular.Text = "*Titular:";
+            // 
+            // txtTitular
+            // 
+            this.txtTitular.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtTitular.Location = new System.Drawing.Point(530, 31);
+            this.txtTitular.Name = "txtTitular";
+            this.txtTitular.Size = new System.Drawing.Size(521, 33);
+            this.txtTitular.TabIndex = 3;
             // 
             // lblCorreo
             // 
             this.lblCorreo.AutoSize = true;
-            this.lblCorreo.Location = new System.Drawing.Point(530, 0);
+            this.lblCorreo.Location = new System.Drawing.Point(3, 67);
             this.lblCorreo.Name = "lblCorreo";
             this.lblCorreo.Size = new System.Drawing.Size(184, 28);
-            this.lblCorreo.TabIndex = 2;
+            this.lblCorreo.TabIndex = 4;
             this.lblCorreo.Text = "Correo electrónico:";
             // 
             // txtCorreo
             // 
             this.txtCorreo.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtCorreo.Location = new System.Drawing.Point(530, 31);
+            this.txtCorreo.Location = new System.Drawing.Point(3, 98);
             this.txtCorreo.Name = "txtCorreo";
             this.txtCorreo.Size = new System.Drawing.Size(521, 33);
-            this.txtCorreo.TabIndex = 3;
+            this.txtCorreo.TabIndex = 5;
             // 
-            // lblMensaje3
+            // lblTelefono1
             // 
-            this.lblMensaje3.AutoSize = true;
-            this.lblMensaje3.Location = new System.Drawing.Point(3, 67);
-            this.lblMensaje3.Name = "lblMensaje3";
-            this.lblMensaje3.Size = new System.Drawing.Size(80, 28);
-            this.lblMensaje3.TabIndex = 4;
-            this.lblMensaje3.Text = "Celular:";
+            this.lblTelefono1.AutoSize = true;
+            this.lblTelefono1.Location = new System.Drawing.Point(530, 67);
+            this.lblTelefono1.Name = "lblTelefono1";
+            this.lblTelefono1.Size = new System.Drawing.Size(80, 28);
+            this.lblTelefono1.TabIndex = 6;
+            this.lblTelefono1.Text = "Celular:";
             // 
             // txtTelefono1
             // 
             this.txtTelefono1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtTelefono1.Location = new System.Drawing.Point(3, 98);
+            this.txtTelefono1.Location = new System.Drawing.Point(530, 98);
             this.txtTelefono1.Name = "txtTelefono1";
             this.txtTelefono1.Size = new System.Drawing.Size(521, 33);
-            this.txtTelefono1.TabIndex = 5;
+            this.txtTelefono1.TabIndex = 7;
             // 
-            // lblMensaje4
+            // lblTelefono2
             // 
-            this.lblMensaje4.AutoSize = true;
-            this.lblMensaje4.Location = new System.Drawing.Point(530, 67);
-            this.lblMensaje4.Name = "lblMensaje4";
-            this.lblMensaje4.Size = new System.Drawing.Size(201, 28);
-            this.lblMensaje4.TabIndex = 6;
-            this.lblMensaje4.Text = "Teléfono secundario:";
+            this.lblTelefono2.AutoSize = true;
+            this.lblTelefono2.Location = new System.Drawing.Point(3, 134);
+            this.lblTelefono2.Name = "lblTelefono2";
+            this.lblTelefono2.Size = new System.Drawing.Size(201, 28);
+            this.lblTelefono2.TabIndex = 8;
+            this.lblTelefono2.Text = "Teléfono secundario:";
             // 
             // txtTelefono2
             // 
+            this.tblDatosCliente.SetColumnSpan(this.txtTelefono2, 2);
             this.txtTelefono2.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtTelefono2.Location = new System.Drawing.Point(530, 98);
+            this.txtTelefono2.Location = new System.Drawing.Point(3, 165);
             this.txtTelefono2.Name = "txtTelefono2";
-            this.txtTelefono2.Size = new System.Drawing.Size(521, 33);
-            this.txtTelefono2.TabIndex = 7;
+            this.txtTelefono2.Size = new System.Drawing.Size(1048, 33);
+            this.txtTelefono2.TabIndex = 9;
             // 
             // gbPlanes
             // 
+            this.gbPlanes.AutoSize = true;
             this.gbPlanes.Controls.Add(this.tblPlanes);
             this.gbPlanes.Dock = System.Windows.Forms.DockStyle.Fill;
             this.gbPlanes.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
             this.gbPlanes.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
-            this.gbPlanes.Location = new System.Drawing.Point(13, 154);
+            this.gbPlanes.Location = new System.Drawing.Point(13, 266);
             this.gbPlanes.Name = "gbPlanes";
             this.gbPlanes.Padding = new System.Windows.Forms.Padding(10);
-            this.gbPlanes.Size = new System.Drawing.Size(1074, 317);
+            this.gbPlanes.Size = new System.Drawing.Size(1074, 206);
             this.gbPlanes.TabIndex = 1;
             this.gbPlanes.TabStop = false;
             this.gbPlanes.Text = "Selección de Plan";
             // 
             // tblPlanes
             // 
-            this.tblPlanes.ColumnCount = 3;
-            this.tblPlanes.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 45F));
-            this.tblPlanes.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 35F));
-            this.tblPlanes.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
-            this.tblPlanes.Controls.Add(this.lblNombre, 0, 0);
-            this.tblPlanes.Controls.Add(this.txtNombrePlan, 0, 1);
-            this.tblPlanes.Controls.Add(this.btnBuscar, 0, 2);
-            this.tblPlanes.Controls.Add(this.progressBar1, 0, 3);
-            this.tblPlanes.Controls.Add(this.llbNombreUsuario, 1, 0);
-            this.tblPlanes.Controls.Add(this.txtNombreServicio, 1, 1);
-            this.tblPlanes.Controls.Add(this.panelContenedor, 0, 4);
-            this.tblPlanes.Controls.Add(this.lblMikrotikSeleccionado, 2, 0);
-            this.tblPlanes.Controls.Add(this.txtMikrotik, 2, 1);
-            this.tblPlanes.Controls.Add(this.lblPassword, 2, 3);
-            this.tblPlanes.Controls.Add(this.txtPassword, 2, 4);
+            this.tblPlanes.AutoSize = true;
+            this.tblPlanes.ColumnCount = 2;
+            this.tblPlanes.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tblPlanes.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tblPlanes.Controls.Add(this.lblMikrotik, 0, 0);
+            this.tblPlanes.Controls.Add(this.CBMikrotiks, 0, 1);
+            this.tblPlanes.Controls.Add(this.lblPlan, 1, 0);
+            this.tblPlanes.Controls.Add(this.CBPlanes, 1, 1);
+            this.tblPlanes.Controls.Add(this.lblInfoPlan, 1, 2);
+            this.tblPlanes.Controls.Add(this.lblServicio, 0, 3);
+            this.tblPlanes.Controls.Add(this.txtServicio, 0, 4);
+            this.tblPlanes.Controls.Add(this.lblClave, 1, 3);
+            this.tblPlanes.Controls.Add(this.txtClave, 1, 4);
             this.tblPlanes.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tblPlanes.Location = new System.Drawing.Point(10, 36);
             this.tblPlanes.Name = "tblPlanes";
@@ -256,144 +275,94 @@
             this.tblPlanes.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tblPlanes.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tblPlanes.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.tblPlanes.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tblPlanes.Size = new System.Drawing.Size(1054, 271);
+            this.tblPlanes.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tblPlanes.Size = new System.Drawing.Size(1054, 160);
             this.tblPlanes.TabIndex = 0;
             // 
-            // lblNombre
+            // lblMikrotik
             // 
-            this.lblNombre.AutoSize = true;
-            this.lblNombre.Location = new System.Drawing.Point(3, 0);
-            this.lblNombre.Name = "lblNombre";
-            this.lblNombre.Size = new System.Drawing.Size(121, 28);
-            this.lblNombre.TabIndex = 0;
-            this.lblNombre.Text = "Buscar plan:";
+            this.lblMikrotik.AutoSize = true;
+            this.lblMikrotik.Location = new System.Drawing.Point(3, 0);
+            this.lblMikrotik.Name = "lblMikrotik";
+            this.lblMikrotik.Size = new System.Drawing.Size(94, 28);
+            this.lblMikrotik.TabIndex = 0;
+            this.lblMikrotik.Text = "Mikrotik:";
             // 
-            // txtNombrePlan
+            // CBMikrotiks
             // 
-            this.txtNombrePlan.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtNombrePlan.Location = new System.Drawing.Point(3, 59);
-            this.txtNombrePlan.Name = "txtNombrePlan";
-            this.txtNombrePlan.Size = new System.Drawing.Size(468, 33);
-            this.txtNombrePlan.TabIndex = 1;
+            this.CBMikrotiks.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.CBMikrotiks.FormattingEnabled = true;
+            this.CBMikrotiks.Location = new System.Drawing.Point(3, 31);
+            this.CBMikrotiks.Name = "CBMikrotiks";
+            this.CBMikrotiks.Size = new System.Drawing.Size(521, 36);
+            this.CBMikrotiks.TabIndex = 1;
+            this.CBMikrotiks.SelectedIndexChanged += new System.EventHandler(this.CBMikrotiks_SelectedIndexChanged);
             // 
-            // btnBuscar
+            // lblPlan
             // 
-            this.btnBuscar.Location = new System.Drawing.Point(3, 98);
-            this.btnBuscar.Name = "btnBuscar";
-            this.btnBuscar.Size = new System.Drawing.Size(92, 30);
-            this.btnBuscar.TabIndex = 2;
-            this.btnBuscar.Text = "Buscar";
-            this.btnBuscar.Click += new System.EventHandler(this.btnBuscar_Click);
+            this.lblPlan.AutoSize = true;
+            this.lblPlan.Location = new System.Drawing.Point(530, 0);
+            this.lblPlan.Name = "lblPlan";
+            this.lblPlan.Size = new System.Drawing.Size(56, 28);
+            this.lblPlan.TabIndex = 2;
+            this.lblPlan.Text = "Plan:";
             // 
-            // progressBar1
+            // CBPlanes
             // 
-            this.progressBar1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.progressBar1.Location = new System.Drawing.Point(0, 136);
-            this.progressBar1.Margin = new System.Windows.Forms.Padding(0, 5, 0, 5);
-            this.progressBar1.Name = "progressBar1";
-            this.progressBar1.Size = new System.Drawing.Size(474, 18);
-            this.progressBar1.TabIndex = 3;
+            this.CBPlanes.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.CBPlanes.Enabled = false;
+            this.CBPlanes.FormattingEnabled = true;
+            this.CBPlanes.Location = new System.Drawing.Point(530, 31);
+            this.CBPlanes.Name = "CBPlanes";
+            this.CBPlanes.Size = new System.Drawing.Size(521, 36);
+            this.CBPlanes.TabIndex = 3;
+            this.CBPlanes.SelectedIndexChanged += new System.EventHandler(this.CBPlanes_SelectedIndexChanged);
             // 
-            // llbNombreUsuario
+            // lblInfoPlan
             // 
-            this.llbNombreUsuario.AutoSize = true;
-            this.llbNombreUsuario.Location = new System.Drawing.Point(477, 0);
-            this.llbNombreUsuario.Name = "llbNombreUsuario";
-            this.llbNombreUsuario.Size = new System.Drawing.Size(243, 28);
-            this.llbNombreUsuario.TabIndex = 4;
-            this.llbNombreUsuario.Text = "*Nombre para el servicio:";
+            this.lblInfoPlan.AutoSize = true;
+            this.lblInfoPlan.Font = new System.Drawing.Font("Segoe UI Semibold", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblInfoPlan.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
+            this.lblInfoPlan.Location = new System.Drawing.Point(530, 70);
+            this.lblInfoPlan.Name = "lblInfoPlan";
+            this.lblInfoPlan.Size = new System.Drawing.Size(408, 23);
+            this.lblInfoPlan.TabIndex = 4;
+            this.lblInfoPlan.Text = "Información de plan: Costo $0.00, Velocidad 0M/0M";
             // 
-            // txtNombreServicio
+            // lblServicio
             // 
-            this.txtNombreServicio.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtNombreServicio.Location = new System.Drawing.Point(477, 59);
-            this.txtNombreServicio.Name = "txtNombreServicio";
-            this.txtNombreServicio.Size = new System.Drawing.Size(362, 33);
-            this.txtNombreServicio.TabIndex = 5;
+            this.lblServicio.AutoSize = true;
+            this.lblServicio.Location = new System.Drawing.Point(3, 93);
+            this.lblServicio.Name = "lblServicio";
+            this.lblServicio.Size = new System.Drawing.Size(212, 28);
+            this.lblServicio.TabIndex = 5;
+            this.lblServicio.Text = "*Nombre del Servicio:";
             // 
-            // panelContenedor
+            // txtServicio
             // 
-            this.tblPlanes.SetColumnSpan(this.panelContenedor, 2);
-            this.panelContenedor.Controls.Add(this.dgvPlanes);
-            this.panelContenedor.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelContenedor.Location = new System.Drawing.Point(3, 162);
-            this.panelContenedor.Name = "panelContenedor";
-            this.panelContenedor.Size = new System.Drawing.Size(836, 106);
-            this.panelContenedor.TabIndex = 6;
+            this.txtServicio.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtServicio.Location = new System.Drawing.Point(3, 124);
+            this.txtServicio.Name = "txtServicio";
+            this.txtServicio.Size = new System.Drawing.Size(521, 33);
+            this.txtServicio.TabIndex = 6;
             // 
-            // dgvPlanes
+            // lblClave
             // 
-            this.dgvPlanes.AllowUserToAddRows = false;
-            this.dgvPlanes.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvPlanes.BackgroundColor = System.Drawing.Color.White;
-            this.dgvPlanes.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
-            this.dgvPlanes.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
-            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
-            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvPlanes.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
-            this.dgvPlanes.ColumnHeadersHeight = 32;
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
-            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(242)))), ((int)(((byte)(250)))));
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Black;
-            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvPlanes.DefaultCellStyle = dataGridViewCellStyle2;
-            this.dgvPlanes.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvPlanes.EnableHeadersVisualStyles = false;
-            this.dgvPlanes.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
-            this.dgvPlanes.Location = new System.Drawing.Point(0, 0);
-            this.dgvPlanes.Name = "dgvPlanes";
-            this.dgvPlanes.RowHeadersVisible = false;
-            this.dgvPlanes.RowHeadersWidth = 62;
-            this.dgvPlanes.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvPlanes.Size = new System.Drawing.Size(836, 106);
-            this.dgvPlanes.TabIndex = 0;
-            this.dgvPlanes.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvPlanes_CellContentClick);
+            this.lblClave.AutoSize = true;
+            this.lblClave.Location = new System.Drawing.Point(530, 93);
+            this.lblClave.Name = "lblClave";
+            this.lblClave.Size = new System.Drawing.Size(65, 28);
+            this.lblClave.TabIndex = 7;
+            this.lblClave.Text = "Clave:";
             // 
-            // lblMikrotikSeleccionado
+            // txtClave
             // 
-            this.lblMikrotikSeleccionado.AutoSize = true;
-            this.lblMikrotikSeleccionado.Location = new System.Drawing.Point(845, 0);
-            this.lblMikrotikSeleccionado.Name = "lblMikrotikSeleccionado";
-            this.lblMikrotikSeleccionado.Size = new System.Drawing.Size(134, 56);
-            this.lblMikrotikSeleccionado.TabIndex = 7;
-            this.lblMikrotikSeleccionado.Text = "Mikrotik seleccionado:";
-            // 
-            // txtMikrotik
-            // 
-            this.txtMikrotik.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtMikrotik.Location = new System.Drawing.Point(845, 59);
-            this.txtMikrotik.Name = "txtMikrotik";
-            this.txtMikrotik.ReadOnly = true;
-            this.tblPlanes.SetRowSpan(this.txtMikrotik, 2);
-            this.txtMikrotik.Size = new System.Drawing.Size(206, 33);
-            this.txtMikrotik.TabIndex = 8;
-            // 
-            // lblPassword
-            // 
-            this.lblPassword.AutoSize = true;
-            this.lblPassword.Location = new System.Drawing.Point(845, 131);
-            this.lblPassword.Name = "lblPassword";
-            this.lblPassword.Size = new System.Drawing.Size(111, 28);
-            this.lblPassword.TabIndex = 9;
-            this.lblPassword.Text = "*Password:";
-            this.lblPassword.Visible = false;
-            // 
-            // txtPassword
-            // 
-            this.txtPassword.Dock = System.Windows.Forms.DockStyle.Top;
-            this.txtPassword.Location = new System.Drawing.Point(845, 162);
-            this.txtPassword.Name = "txtPassword";
-            this.txtPassword.Size = new System.Drawing.Size(206, 33);
-            this.txtPassword.TabIndex = 10;
-            this.txtPassword.Visible = false;
+            this.txtClave.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtClave.Enabled = false;
+            this.txtClave.Location = new System.Drawing.Point(530, 124);
+            this.txtClave.Name = "txtClave";
+            this.txtClave.Size = new System.Drawing.Size(521, 33);
+            this.txtClave.TabIndex = 8;
             // 
             // gbUbicacion
             // 
@@ -401,7 +370,7 @@
             this.gbUbicacion.Dock = System.Windows.Forms.DockStyle.Fill;
             this.gbUbicacion.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
             this.gbUbicacion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
-            this.gbUbicacion.Location = new System.Drawing.Point(13, 477);
+            this.gbUbicacion.Location = new System.Drawing.Point(13, 478);
             this.gbUbicacion.Name = "gbUbicacion";
             this.gbUbicacion.Padding = new System.Windows.Forms.Padding(10);
             this.gbUbicacion.Size = new System.Drawing.Size(1074, 259);
@@ -491,7 +460,7 @@
             this.pnlGPS.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlGPS.Location = new System.Drawing.Point(3, 98);
             this.pnlGPS.Name = "pnlGPS";
-            this.pnlGPS.Size = new System.Drawing.Size(1048, 39);
+            this.pnlGPS.Size = new System.Drawing.Size(1048, 40);
             this.pnlGPS.TabIndex = 5;
             // 
             // lblLatitud
@@ -545,7 +514,7 @@
             this.btnBuscarCoordenadas.Location = new System.Drawing.Point(701, 0);
             this.btnBuscarCoordenadas.Margin = new System.Windows.Forms.Padding(15, 0, 0, 0);
             this.btnBuscarCoordenadas.Name = "btnBuscarCoordenadas";
-            this.btnBuscarCoordenadas.Size = new System.Drawing.Size(135, 30);
+            this.btnBuscarCoordenadas.Size = new System.Drawing.Size(130, 40);
             this.btnBuscarCoordenadas.TabIndex = 5;
             this.btnBuscarCoordenadas.Text = "Buscar GPS";
             this.btnBuscarCoordenadas.Click += new System.EventHandler(this.btnBuscarCoordenadas_Click);
@@ -553,7 +522,7 @@
             // lblDireccionSugerida
             // 
             this.lblDireccionSugerida.AutoSize = true;
-            this.lblDireccionSugerida.Location = new System.Drawing.Point(3, 140);
+            this.lblDireccionSugerida.Location = new System.Drawing.Point(3, 141);
             this.lblDireccionSugerida.Name = "lblDireccionSugerida";
             this.lblDireccionSugerida.Size = new System.Drawing.Size(185, 28);
             this.lblDireccionSugerida.TabIndex = 6;
@@ -563,7 +532,7 @@
             // 
             this.tblUbicacion.SetColumnSpan(this.txtDireccionSugerida, 2);
             this.txtDireccionSugerida.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtDireccionSugerida.Location = new System.Drawing.Point(3, 171);
+            this.txtDireccionSugerida.Location = new System.Drawing.Point(3, 172);
             this.txtDireccionSugerida.Name = "txtDireccionSugerida";
             this.txtDireccionSugerida.ReadOnly = true;
             this.txtDireccionSugerida.Size = new System.Drawing.Size(1048, 33);
@@ -571,24 +540,33 @@
             // 
             // panelBotones
             // 
+            this.panelBotones.Controls.Add(this.progressBar1);
             this.panelBotones.Controls.Add(this.btnAceptarUbicacion);
             this.panelBotones.Controls.Add(this.btnCancelarDireccion);
             this.panelBotones.Controls.Add(this.btnLupa);
             this.panelBotones.Controls.Add(this.btnGuardar);
             this.panelBotones.Controls.Add(this.gMapOculto);
             this.panelBotones.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelBotones.Location = new System.Drawing.Point(13, 742);
+            this.panelBotones.Location = new System.Drawing.Point(13, 743);
             this.panelBotones.Name = "panelBotones";
             this.panelBotones.Padding = new System.Windows.Forms.Padding(0, 5, 0, 5);
-            this.panelBotones.Size = new System.Drawing.Size(1074, 45);
+            this.panelBotones.Size = new System.Drawing.Size(1074, 44);
             this.panelBotones.TabIndex = 3;
+            // 
+            // progressBar1
+            // 
+            this.progressBar1.Location = new System.Drawing.Point(436, 8);
+            this.progressBar1.Name = "progressBar1";
+            this.progressBar1.Size = new System.Drawing.Size(200, 28);
+            this.progressBar1.TabIndex = 5;
+            this.progressBar1.Visible = false;
             // 
             // btnAceptarUbicacion
             // 
             this.btnAceptarUbicacion.Dock = System.Windows.Forms.DockStyle.Left;
             this.btnAceptarUbicacion.Location = new System.Drawing.Point(280, 5);
             this.btnAceptarUbicacion.Name = "btnAceptarUbicacion";
-            this.btnAceptarUbicacion.Size = new System.Drawing.Size(150, 35);
+            this.btnAceptarUbicacion.Size = new System.Drawing.Size(150, 34);
             this.btnAceptarUbicacion.TabIndex = 0;
             this.btnAceptarUbicacion.Text = "Confirmar dirección";
             this.btnAceptarUbicacion.Click += new System.EventHandler(this.btnAceptarUbicacion_Click);
@@ -598,7 +576,7 @@
             this.btnCancelarDireccion.Dock = System.Windows.Forms.DockStyle.Left;
             this.btnCancelarDireccion.Location = new System.Drawing.Point(130, 5);
             this.btnCancelarDireccion.Name = "btnCancelarDireccion";
-            this.btnCancelarDireccion.Size = new System.Drawing.Size(150, 35);
+            this.btnCancelarDireccion.Size = new System.Drawing.Size(150, 34);
             this.btnCancelarDireccion.TabIndex = 1;
             this.btnCancelarDireccion.Text = "Cancelar dirección";
             this.btnCancelarDireccion.Click += new System.EventHandler(this.btnCancelarDireccion_Click);
@@ -610,7 +588,7 @@
             this.btnLupa.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnLupa.Location = new System.Drawing.Point(0, 5);
             this.btnLupa.Name = "btnLupa";
-            this.btnLupa.Size = new System.Drawing.Size(130, 35);
+            this.btnLupa.Size = new System.Drawing.Size(130, 34);
             this.btnLupa.TabIndex = 2;
             this.btnLupa.Text = "Ver mapa";
             this.btnLupa.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -622,12 +600,13 @@
             this.btnGuardar.Dock = System.Windows.Forms.DockStyle.Right;
             this.btnGuardar.Enabled = false;
             this.btnGuardar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGuardar.Font = new System.Drawing.Font("Segoe UI Semibold", 8.5F, System.Drawing.FontStyle.Bold);
             this.btnGuardar.ForeColor = System.Drawing.Color.White;
             this.btnGuardar.Location = new System.Drawing.Point(934, 5);
             this.btnGuardar.Name = "btnGuardar";
-            this.btnGuardar.Size = new System.Drawing.Size(140, 35);
+            this.btnGuardar.Size = new System.Drawing.Size(140, 34);
             this.btnGuardar.TabIndex = 3;
-            this.btnGuardar.Text = "Guardar";
+            this.btnGuardar.Text = "GUARDAR";
             this.btnGuardar.UseVisualStyleBackColor = false;
             this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
             // 
@@ -673,14 +652,15 @@
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.PreregistroCliente_Load);
             this.tblMainLayout.ResumeLayout(false);
+            this.tblMainLayout.PerformLayout();
             this.gbDatosCliente.ResumeLayout(false);
+            this.gbDatosCliente.PerformLayout();
             this.tblDatosCliente.ResumeLayout(false);
             this.tblDatosCliente.PerformLayout();
             this.gbPlanes.ResumeLayout(false);
+            this.gbPlanes.PerformLayout();
             this.tblPlanes.ResumeLayout(false);
             this.tblPlanes.PerformLayout();
-            this.panelContenedor.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.dgvPlanes)).EndInit();
             this.gbUbicacion.ResumeLayout(false);
             this.tblUbicacion.ResumeLayout(false);
             this.tblUbicacion.PerformLayout();
@@ -699,22 +679,27 @@
         private System.Windows.Forms.TableLayoutPanel tblUbicacion;
         private System.Windows.Forms.FlowLayoutPanel pnlGPS;
 
-        private System.Windows.Forms.TextBox txtTelefono2;
-        private System.Windows.Forms.Label lblMensaje4;
-        private System.Windows.Forms.TextBox txtTelefono1;
-        private System.Windows.Forms.Label lblMensaje3;
+        private System.Windows.Forms.TextBox txtNegocio;
+        private System.Windows.Forms.Label lblNegocio;
+        private System.Windows.Forms.TextBox txtTitular;
+        private System.Windows.Forms.Label lblTitular;
         private System.Windows.Forms.TextBox txtCorreo;
         private System.Windows.Forms.Label lblCorreo;
-        private System.Windows.Forms.TextBox txtNombreCliente;
-        private System.Windows.Forms.Label lblMensaje1;
-        private System.Windows.Forms.ProgressBar progressBar1;
-        private System.Windows.Forms.Button btnBuscar;
-        private System.Windows.Forms.TextBox txtNombrePlan;
-        private System.Windows.Forms.Label lblNombre;
-        private System.Windows.Forms.Panel panelContenedor;
-        private System.Windows.Forms.DataGridView dgvPlanes;
-        private System.Windows.Forms.TextBox txtNombreServicio;
-        private System.Windows.Forms.Label llbNombreUsuario;
+        private System.Windows.Forms.TextBox txtTelefono1;
+        private System.Windows.Forms.Label lblTelefono1;
+        private System.Windows.Forms.TextBox txtTelefono2;
+        private System.Windows.Forms.Label lblTelefono2;
+
+        private System.Windows.Forms.TextBox txtClave;
+        private System.Windows.Forms.Label lblClave;
+        private System.Windows.Forms.TextBox txtServicio;
+        private System.Windows.Forms.Label lblServicio;
+        private System.Windows.Forms.Label lblInfoPlan;
+        private System.Windows.Forms.ComboBox CBPlanes;
+        private System.Windows.Forms.Label lblPlan;
+        private System.Windows.Forms.ComboBox CBMikrotiks;
+        private System.Windows.Forms.Label lblMikrotik;
+
         private System.Windows.Forms.CheckBox CBCoordendadas;
         private System.Windows.Forms.TextBox txtDireccion;
         private System.Windows.Forms.Label lblCalle;
@@ -731,15 +716,12 @@
         private System.Windows.Forms.Button btnCancelarDireccion;
         private System.Windows.Forms.Button btnAceptarUbicacion;
         private System.Windows.Forms.Button btnLupa;
+        private System.Windows.Forms.Button btnGuardar;
+        private GMap.NET.WindowsForms.GMapControl gMapOculto;
+        private System.Windows.Forms.ProgressBar progressBar1;
         private System.Windows.Forms.GroupBox gbDatosCliente;
         private System.Windows.Forms.GroupBox gbPlanes;
         private System.Windows.Forms.GroupBox gbUbicacion;
         private System.Windows.Forms.Panel panelBotones;
-        private System.Windows.Forms.Button btnGuardar;
-        private GMap.NET.WindowsForms.GMapControl gMapOculto;
-        private System.Windows.Forms.Label lblMikrotikSeleccionado;
-        private System.Windows.Forms.TextBox txtMikrotik;
-        private System.Windows.Forms.TextBox txtPassword;
-        private System.Windows.Forms.Label lblPassword;
     }
 }

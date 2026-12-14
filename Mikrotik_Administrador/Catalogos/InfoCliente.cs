@@ -27,34 +27,40 @@ namespace Mikrotik_Administrador
             {
                 AppRepository obj = new AppRepository();
                 var cliente = obj.GetClienteById(IdCliente).Result;
-                txtNombre.Text = cliente.Nombre;
+                txtNegocio.Text = cliente.Negocio;
+                txtTitular.Text = cliente.Titular;
                 txtCorreo.Text = cliente.Correo;
                 txtTelefono1.Text = cliente.Telefono1;
                 txtTelefono2.Text = cliente.Telefono2;
+                txtTitular2.Text = cliente.TitularAnterior;
             }
         }
 
         private void btnGuardar_Click(object sender, EventArgs e)
         {
-            if (txtNombre.Text.Trim() == string.Empty)
+            if (txtNegocio.Text.Trim() == string.Empty ||
+                txtTitular.Text.Trim() == string.Empty || 
+                txtTitular2.Text.Trim() == string.Empty)
             {
-                MessageBox.Show("Se requiere un nombre para el cliente", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Datos incompletos, favor de revisar", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             AppRepository obj = new AppRepository();
-            var result = obj.GetClientesbyName(txtNombre.Text.Trim(),0).Result;
-            if(result.Count > 0 && IdCliente == 0)
+            var result = obj.GetClientesbyNegocio(txtNegocio.Text.Trim(),0).Result;
+            if(result.Count > 0 && IdCliente != result.FirstOrDefault().Id)
             {
-                MessageBox.Show("Ya existe un cliente con el mismo nombre", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Ya existe un negocio con el mismo nombre", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             ClienteModel cliente = new ClienteModel();
             cliente.Id = IdCliente;
-            cliente.Nombre = txtNombre.Text.Trim();
+            cliente.Negocio = txtNegocio.Text.Trim();
+            cliente.Titular = txtTitular.Text.Trim();
             cliente.Correo = txtCorreo.Text.Trim() ;
             cliente.Telefono1 = txtTelefono1.Text.Trim();
             cliente.Telefono2 = txtTelefono2.Text.Trim();
+            cliente.TitularAnterior = txtTitular2.Text.Trim();
             if (obj.SaveCliente(cliente).Result != 0)
             {
                 MessageBox.Show("Guardado correctamente", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
