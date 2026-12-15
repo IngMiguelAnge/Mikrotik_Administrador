@@ -144,9 +144,9 @@ namespace Mikrotik_Administrador.Catalogos
             });
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
             {
-                Name = "Cliente",
-                HeaderText = "Cliente",
-                DataPropertyName = "Cliente",
+                Name = "Titular",
+                HeaderText = "Titular",
+                DataPropertyName = "Titular",
                 ReadOnly = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
@@ -231,7 +231,7 @@ namespace Mikrotik_Administrador.Catalogos
                   .Select(r => new ListClientesDescargaModel
                   {
                       IdCliente = Convert.ToInt32(r.Cells["IdCliente"].Value),
-                      Cliente = Convert.ToString(r.Cells["Cliente"].Value),
+                      Titular = Convert.ToString(r.Cells["Titular"].Value),
                       IdUsuarioM = Convert.ToInt32(r.Cells["IdUsuarioM"].Value),
                       Usuario = Convert.ToString(r.Cells["Usuario"].Value),
                       IP = Convert.ToString(r.Cells["IP"].Value),
@@ -296,10 +296,10 @@ namespace Mikrotik_Administrador.Catalogos
                             wsCambios.Cell(1, 34).Value = "Tubo";
                             wsCambios.Cell(1, 35).Value = "IP";
                             wsCambios.Cell(1, 36).Value = "Sector";
-                            wsCambios.Cell(1, 37).Value = "Caja";
-                            wsCambios.Cell(1, 38).Value = "Puerto Externo";
+                            wsCambios.Cell(1, 37).Value = "Puerto Interno";
+                            wsCambios.Cell(1, 38).Value = "Caja";
                             wsCambios.Cell(1, 39).Value = "Spliter";
-                            wsCambios.Cell(1, 40).Value = "Puerto Interno";
+                            wsCambios.Cell(1, 40).Value = "Puerto Externo";
                             wsCambios.Cell(1, 41).Value = "Latitud";
                             wsCambios.Cell(1, 42).Value = "Longitud";
                             wsCambios.Cell(1, 43).Value = "Total cobrado";
@@ -313,7 +313,7 @@ namespace Mikrotik_Administrador.Catalogos
                             foreach (ListClientesDescargaModel item in Seleccionados)
                             {
                                 wsCambios.Cell(filaCambios, 1).Value = item.IdCliente;      // 1: IdCliente
-                                wsCambios.Cell(filaCambios, 2).Value = item.Cliente;         // 2: Cliente
+                                wsCambios.Cell(filaCambios, 2).Value = item.Titular;         // 2: Cliente
                                 wsCambios.Cell(filaCambios, 3).Value = item.IdUsuarioM;      // 3: IdServicio
                                 wsCambios.Cell(filaCambios, 4).Value = item.Usuario;         // 4: Servicio
                                 wsCambios.Cell(filaCambios, 5).Value = item.Mikrotik;        // 5: Mikrotik
@@ -338,7 +338,6 @@ namespace Mikrotik_Administrador.Catalogos
                                 wsCambios.Cell(filaCambios, 23).Value = "5550000000";         //23: Télefono2
                                 wsCambios.Cell(filaCambios, 24).Value = 1;                    // 24: IdInstalador
                                 wsCambios.Cell(filaCambios, 25).Value = "Instalador"; // 25: Instalador
-
                                 wsCambios.Cell(filaCambios, 26).Value = DateTime.Now;         // 26: Fecha de instalación
                                 wsCambios.Cell(filaCambios, 26).Style.DateFormat.Format = "dd/MM/yyyy";
                                 wsCambios.Cell(filaCambios, 27).Value = string.Empty;
@@ -351,10 +350,10 @@ namespace Mikrotik_Administrador.Catalogos
                                 wsCambios.Cell(filaCambios, 34).Value = string.Empty;         // 33: Tubo
                                 wsCambios.Cell(filaCambios, 35).Value = item.IP;       // 34: IP
                                 wsCambios.Cell(filaCambios, 36).Value = string.Empty;         // 35: Sector
-                                wsCambios.Cell(filaCambios, 37).Value = string.Empty;             // 36: Caja
-                                wsCambios.Cell(filaCambios, 38).Value = string.Empty;            // 37: Puerto Externo
-                                wsCambios.Cell(filaCambios, 39).Value = string.Empty;        // 38: Spliter
-                                wsCambios.Cell(filaCambios, 40).Value = string.Empty;        // 39: Puerto Interno
+                                wsCambios.Cell(filaCambios, 37).Value = 0m;             // 36: Puerto Interno
+                                wsCambios.Cell(filaCambios, 38).Value = 0m;             // 37: Caja
+                                wsCambios.Cell(filaCambios, 39).Value = 0m;         // 38: Spliter
+                                wsCambios.Cell(filaCambios, 40).Value = string.Empty;        // 39: Puerto Externo
                                 wsCambios.Cell(filaCambios, 41).Value = string.Empty;               // 40: Latitud
                                 wsCambios.Cell(filaCambios, 42).Value = string.Empty;              // 41: Longitud
                                 wsCambios.Cell(filaCambios, 43).Value = 0m;                   // 42: Total cobrado
@@ -556,36 +555,31 @@ namespace Mikrotik_Administrador.Catalogos
                             }
                             DateTime? fechaSusp = Suspencion?.Date;
                             if (fechaSusp != null || !string.IsNullOrEmpty(CommentSuspension))
-                            {          
-                                    ListSuspensionesModel AgregarSuspension = new ListSuspensionesModel()
-                                    {
-                                        Id = IdSuspension,
-                                        Fecha = fechaSusp,
-                                        Estatus = "Activo",
-                                        Nota = CommentSuspension,
-                                        IdUsuarioM = IdUsuarioM,
-                                    };
-                                    ListSuspensiones.Add(AgregarSuspension);
-                                    SuspensionModel susp = new SuspensionModel()
-                                    {
-                                        Id = IdSuspension,
-                                        Fecha = fechaSusp,
-                                        Nota = CommentSuspension,
-                                        Estatus = true,
-                                        IdUsuarioM = IdUsuarioM,
-                                        IdUsuario = IdResponsable,
-                                    };
-                                    MisSuspensiones.Add(susp);
-                                    IdSuspension++;
+                            {
+                                ListSuspensionesModel AgregarSuspension = new ListSuspensionesModel()
+                                {
+                                    Id = IdSuspension,
+                                    Fecha = fechaSusp,
+                                    Estatus = "Activo",
+                                    Nota = CommentSuspension,
+                                    IdUsuarioM = IdUsuarioM,
+                                };
+                                ListSuspensiones.Add(AgregarSuspension);
+                                SuspensionModel susp = new SuspensionModel()
+                                {
+                                    Id = IdSuspension,
+                                    Fecha = fechaSusp,
+                                    Nota = CommentSuspension,
+                                    Estatus = true,
+                                    IdUsuarioM = IdUsuarioM,
+                                    IdUsuario = IdResponsable,
+                                };
+                                MisSuspensiones.Add(susp);
+                                IdSuspension++;
 
                             }
                             for (int i = 1; i <= 12; i++)
                             {
-                                //if (fechaSusp.HasValue &&
-                                //(fechaSusp.Value.Year < Anio || (fechaSusp.Value.Year == Anio && fechaSusp.Value.Month < i)))
-                                //{
-                                //    break;
-                                //}
                                 var celda = row.Cell(Correr);
                                 string textoCelda = celda.GetFormattedString().Trim();
                                 string textoMayus = textoCelda.ToUpperInvariant();
@@ -594,9 +588,7 @@ namespace Mikrotik_Administrador.Catalogos
                                 bool tieneComentarioEnCero = textoCelda == "0" && !string.IsNullOrWhiteSpace(comentario);
                                 bool esMarcaEspecial = textoMayus == "OJO" || textoMayus == "P";
                                 bool esNumeroDistintoDeCero = pagoEvaluado != 0m;
-                                //    bool esMesDeSuspension = fechaSusp.HasValue &&
-                                //fechaSusp.Value.Year == Anio &&
-                               //fechaSusp.Value.Month == i;
+
                                 if (!string.IsNullOrWhiteSpace(textoCelda) && (esNumeroDistintoDeCero || tieneComentarioEnCero || esMarcaEspecial))
                                 {
                                     // Si es número válido usa ese número; si es "OJO", "P" o texto no numérico, queda en 0m
@@ -608,15 +600,6 @@ namespace Mikrotik_Administrador.Catalogos
                                     fechaInicio == Instalacion ?
                                     ObtenerFechaCorteMes(Anio, i, DiaCorte).AddMonths(1) :
                                     fechaInicio.AddMonths(1);
-
-                                    //if (esMesDeSuspension)
-                                    //{
-                                    //    fechaLimite = fechaSusp.Value;
-                                    //}
-                                    //else if (fechaSusp.HasValue && fechaLimite > fechaSusp.Value)
-                                    //{
-                                    //    fechaLimite = fechaSusp.Value;
-                                    //}
                                     if (ListMensualidades.Where(c => c.IdUsuarioM == IdUsuarioM
                                     && c.FechaInicio == fechaInicio).Count() > 0)
                                     {
@@ -665,7 +648,7 @@ namespace Mikrotik_Administrador.Catalogos
                                 UsuariosandPlanesModel cliente = new UsuariosandPlanesModel()
                                 {
                                     IdCliente = IdCliente,
-                                    Cliente = Datoscliente.Titular == null ? string.Empty : Datoscliente.Titular,
+                                    Titular = Datoscliente.Titular == null ? string.Empty : Datoscliente.Titular,
                                     IdUser = IdUsuarioM,
                                     Usuario = DatosUserM.Nombre == null ? string.Empty : DatosUserM.Nombre,
                                     IdPlan = DatosUsuarioM.IdPlanOriginal,
@@ -713,10 +696,10 @@ namespace Mikrotik_Administrador.Catalogos
                                         Tubo = row.Cell(34).GetValue<string>(),
                                         IP = row.Cell(35).GetValue<string>(),
                                         Sector = row.Cell(36).GetValue<string>(),
-                                        Caja = row.Cell(37).GetValue<int>(),
-                                        Puerto_Externo = row.Cell(38).GetValue<string>(),
+                                        Puerto_Interno = row.Cell(37).GetValue<int>(),
+                                        Caja = row.Cell(38).GetValue<int>(),
                                         Spliter = row.Cell(39).GetValue<int>(),
-                                        Puerto_Interno = row.Cell(40).GetValue<int>(),
+                                        Puerto_Externo = row.Cell(40).GetValue<string>(),
                                         Latitud = row.Cell(41).GetValue<string>(),
                                         Longitud = row.Cell(42).GetValue<string>(),
                                         Total = row.Cell(43).GetValue<decimal>(),
@@ -726,7 +709,7 @@ namespace Mikrotik_Administrador.Catalogos
                                 }
                             }
 
-                          
+
                         }
                     }
                 });
@@ -769,8 +752,8 @@ namespace Mikrotik_Administrador.Catalogos
             if (txtCliente.Text.Trim() != string.Empty || txtUsuario.Text.Trim() != string.Empty)
                 listaFinal = listaFinal.Where(x =>
                         (!string.IsNullOrWhiteSpace(txtCliente.Text.Trim()) &&
-                         !string.IsNullOrEmpty(x.Cliente) &&
-                         x.Cliente.IndexOf(txtCliente.Text.Trim(), StringComparison.OrdinalIgnoreCase) >= 0)
+                         !string.IsNullOrEmpty(x.Titular) &&
+                         x.Titular.IndexOf(txtCliente.Text.Trim(), StringComparison.OrdinalIgnoreCase) >= 0)
                         ||
                         (!string.IsNullOrWhiteSpace(txtUsuario.Text.Trim()) &&
                          !string.IsNullOrEmpty(x.Usuario) &&
@@ -825,9 +808,9 @@ namespace Mikrotik_Administrador.Catalogos
 
             DGVClientes.Columns.Add(new DataGridViewTextBoxColumn
             {
-                Name = "Cliente",
-                HeaderText = "Cliente",
-                DataPropertyName = "Cliente",
+                Name = "Titular",
+                HeaderText = "Titular",
+                DataPropertyName = "Titular",
                 ReadOnly = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
@@ -1554,7 +1537,7 @@ namespace Mikrotik_Administrador.Catalogos
                                     Estatus = true,
                                 };
                                 int r = obj.SaveMensualidad(Men).Result;
-                               
+
                                 if (r > 0)
                                 {
                                     var Historial = ListHistorialPagos.Where(x => x.IdMensualidad == item.Id).FirstOrDefault();
@@ -1574,7 +1557,7 @@ namespace Mikrotik_Administrador.Catalogos
                                         IdUsuario = Historial.IdUsuario
                                     };
                                     int r2 = obj.SaveHistorialPagos(HistP).Result;
-                                    if(buscarHistPago == null)
+                                    if (buscarHistPago == null)
                                     {
                                         int Folio = obj.GetUltimoFolio("Mensualidades").Result.Folio + 1;
                                         var rfolio = obj.UpdateFoliobyIdHistorial(r2, "Mensualidades", Folio).Result;
@@ -1623,12 +1606,12 @@ namespace Mikrotik_Administrador.Catalogos
                                 };
                                 var resultInst = obj.SaveInstalacion(Inst).Result;
                                 var Suspension = MisSuspensiones.Where(x => x.IdUsuarioM == item.IdUsuarioM).FirstOrDefault();
-                                var buscarsuspension = obj.GetSuspensionesbyIdUsuarioM(item.IdUsuarioM, string.Empty).Result;
-                                var Existsuspension = buscarsuspension.Where(x => x.Fecha == Suspension.Fecha &&
-                                x.Nota == Suspension.Nota.Trim()
-                                ).FirstOrDefault();
-                              if(Suspension != null)
+                                if (Suspension != null)
                                 {
+                                    var buscarsuspension = obj.GetSuspensionesbyIdUsuarioM(item.IdUsuarioM, string.Empty).Result;
+                                    var Existsuspension = buscarsuspension.Where(x => x.Fecha == Suspension.Fecha &&
+                               x.Nota == Suspension.Nota.Trim()
+                               ).FirstOrDefault();
                                     SuspensionModel sus = new SuspensionModel()
                                     {
                                         Id = Existsuspension == null ? 0 : Existsuspension.Id,
@@ -1639,7 +1622,7 @@ namespace Mikrotik_Administrador.Catalogos
                                         IdUsuarioM = Suspension.IdUsuarioM,
                                     };
                                     var resultSusp = obj.SaveSuspension(sus).Result;
-                                }                               
+                                }
                             }
                             wsCambios.Columns().AdjustToContents();
                             workbook.SaveAs(saveFileDialog.FileName);

@@ -169,9 +169,9 @@ namespace Mikrotik_Administrador
             });
             DGVServicios.Columns.Add(new DataGridViewTextBoxColumn
             {
-                Name = "Cliente",
-                HeaderText = "Cliente",
-                DataPropertyName = "Cliente",
+                Name = "Titular",
+                HeaderText = "Titular",
+                DataPropertyName = "Titular",
                 ReadOnly = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
                 SortMode = DataGridViewColumnSortMode.Automatic

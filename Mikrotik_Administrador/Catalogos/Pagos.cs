@@ -99,9 +99,9 @@ namespace Mikrotik_Administrador.Catalogos
 
             dgvClientes.Columns.Add(new DataGridViewTextBoxColumn
             {
-                Name = "Cliente",
-                HeaderText = "Cliente",
-                DataPropertyName = "Cliente",
+                Name = "Titular",
+                HeaderText = "Titular",
+                DataPropertyName = "Titular",
                 ReadOnly = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
@@ -209,7 +209,7 @@ namespace Mikrotik_Administrador.Catalogos
                         Mensualidades M = new Mensualidades();
                         M.IdResponsable = IdResponsable;
                         M.IdUsuarioM = (int)dgvClientes.Rows[e.RowIndex].Cells["IdUser"].Value;
-                        M.Cliente = (string)dgvClientes.Rows[e.RowIndex].Cells["Cliente"].Value;
+                        M.Cliente = (string)dgvClientes.Rows[e.RowIndex].Cells["Titular"].Value;
                         M.UsuarioM = (string)dgvClientes.Rows[e.RowIndex].Cells["Usuario"].Value;
                         M.ShowDialog();
                         break;

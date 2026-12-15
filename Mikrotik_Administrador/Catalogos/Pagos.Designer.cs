@@ -127,7 +127,7 @@
             this.lblUsuario.Size = new System.Drawing.Size(82, 25);
             this.lblUsuario.TabIndex = 5;
             this.lblUsuario.Text = "Servicio:";
-           // 
+            // 
             // txtCliente
             // 
             this.txtCliente.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -135,7 +135,7 @@
             this.txtCliente.Name = "txtCliente";
             this.txtCliente.Size = new System.Drawing.Size(200, 34);
             this.txtCliente.TabIndex = 4;
-             // 
+            // 
             // lblCliente
             // 
             this.lblCliente.AutoSize = true;
@@ -143,9 +143,9 @@
             this.lblCliente.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
             this.lblCliente.Location = new System.Drawing.Point(19, 28);
             this.lblCliente.Name = "lblCliente";
-            this.lblCliente.Size = new System.Drawing.Size(75, 25);
+            this.lblCliente.Size = new System.Drawing.Size(71, 25);
             this.lblCliente.TabIndex = 3;
-            this.lblCliente.Text = "Cliente:";
+            this.lblCliente.Text = "Titular:";
             // 
             // panelContenedor
             // 

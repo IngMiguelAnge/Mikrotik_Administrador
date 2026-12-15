@@ -2875,7 +2875,7 @@ namespace Mikrotik_Administrador.Data
                 return 0;
             }
         }
-        public async Task<List<UsuariosandPlanesModel>> GetUsuariosandPlanes(int IdCliente, int IdUsuario, string Cliente, string Usuario)
+        public async Task<List<UsuariosandPlanesModel>> GetUsuariosandPlanes(int IdCliente, int IdUsuario, string Titular, string Usuario)
         {
             List<UsuariosandPlanesModel> list = new List<UsuariosandPlanesModel>();
             try
@@ -2887,7 +2887,7 @@ namespace Mikrotik_Administrador.Data
                         cmd.CommandType = System.Data.CommandType.StoredProcedure;
                         cmd.Parameters.Add(new SqlParameter("@IdCliente", IdCliente));
                         cmd.Parameters.Add(new SqlParameter("@IdUsuario", IdUsuario));
-                        cmd.Parameters.Add(new SqlParameter("@Cliente", Cliente));
+                        cmd.Parameters.Add(new SqlParameter("@Titular", Titular));
                         cmd.Parameters.Add(new SqlParameter("@Usuario", Usuario));
                         await sql.OpenAsync().ConfigureAwait(false);
                         using (var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false))
@@ -2911,7 +2911,7 @@ namespace Mikrotik_Administrador.Data
             return new UsuariosandPlanesModel()
             {
                 IdCliente = (int)reader["IdCliente"],
-                Cliente = (string)reader["Cliente"],
+                Titular = (string)reader["Titular"],
                 IdUser = (int)reader["IdUser"],
                 Usuario = (string)reader["Usuario"],
                 IdPlan = (int)reader["IdPlan"],
@@ -4255,7 +4255,7 @@ namespace Mikrotik_Administrador.Data
             }
             return list;
         }
-        public async Task<List<ListUsuariosGeneralModel>> GetUsuariosMikrotiksByName2(string Nombre, int IdMikrotik, string Cliente)
+        public async Task<List<ListUsuariosGeneralModel>> GetUsuariosMikrotiksByName2(string Nombre, int IdMikrotik, string Titular)
         {
             List<ListUsuariosGeneralModel> list = new List<ListUsuariosGeneralModel>();
             try
@@ -4267,7 +4267,7 @@ namespace Mikrotik_Administrador.Data
                         cmd.CommandType = System.Data.CommandType.StoredProcedure;
                         cmd.Parameters.Add(new SqlParameter("@Nombre", Nombre));
                         cmd.Parameters.Add(new SqlParameter("@IdMikrotik", IdMikrotik));
-                        cmd.Parameters.Add(new SqlParameter("@Cliente", Cliente));
+                        cmd.Parameters.Add(new SqlParameter("@Titular", Titular));
 
                         await sql.OpenAsync().ConfigureAwait(false);
                         using (var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false))
@@ -4378,7 +4378,7 @@ namespace Mikrotik_Administrador.Data
                 IdMikrotikOriginal = (int)reader["IdMikrotikOriginal"],
                 MikrotikOriginal= (string)reader["MikrotikOriginal"],
                 IdCliente = Convert.IsDBNull(reader["IdCliente"]) ? (int?)null : (int)reader["IdCliente"],
-                Cliente = Convert.IsDBNull(reader["Cliente"]) ? string.Empty : (string)reader["Cliente"],
+                Titular = Convert.IsDBNull(reader["Titular"]) ? string.Empty : (string)reader["Titular"],
             };
         }
 
@@ -4399,7 +4399,7 @@ namespace Mikrotik_Administrador.Data
                 IdMikrotik = (int)reader["IdMikrotik"],
                 Mikrotik = (string)reader["Mikrotik"],
                 IdCliente = Convert.IsDBNull(reader["IdCliente"]) ? (int?)null : (int)reader["IdCliente"],
-                Cliente = Convert.IsDBNull(reader["Cliente"]) ? string.Empty : (string)reader["Cliente"],
+                Titular = Convert.IsDBNull(reader["Titular"]) ? string.Empty : (string)reader["Titular"],
             };
         }
 
@@ -4991,7 +4991,7 @@ namespace Mikrotik_Administrador.Data
                 return false;
             }
         }
-        public async Task<List<ListClientesDescargaModel>> GetUsuariosAll(string Cliente, int IdMikrotik, string Usuario)
+        public async Task<List<ListClientesDescargaModel>> GetUsuariosAll(string Titular, int IdMikrotik, string Usuario)
         {
             List<ListClientesDescargaModel> list = new List<ListClientesDescargaModel>();
             try
@@ -5001,7 +5001,7 @@ namespace Mikrotik_Administrador.Data
                     using (SqlCommand cmd = new SqlCommand("GetUsuariosAll", sql))
                     {
                         cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                        cmd.Parameters.Add(new SqlParameter("@Cliente", Cliente));
+                        cmd.Parameters.Add(new SqlParameter("@Titular", Titular));
                         cmd.Parameters.Add(new SqlParameter("@IdMikrotik", IdMikrotik));
                         cmd.Parameters.Add(new SqlParameter("@Usuario", Usuario));
 
@@ -5026,7 +5026,7 @@ namespace Mikrotik_Administrador.Data
             return new ListClientesDescargaModel()
             {
                 IdCliente = (int)reader["IdCliente"],
-                Cliente = (string)reader["Cliente"],
+                Titular = (string)reader["Titular"],
                 IdUsuarioM = (int)reader["IdUsuarioM"],
                 Usuario = (string)reader["Usuario"],
                 IP = (string)reader["IP"],

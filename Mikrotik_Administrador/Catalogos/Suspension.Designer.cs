@@ -39,7 +39,6 @@
             // dtpFecha
             // 
             this.dtpFecha.CustomFormat = "dd/MM/yyyy HH:mm:ss";
-            this.dtpFecha.Enabled = false;
             this.dtpFecha.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.dtpFecha.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
             this.dtpFecha.Location = new System.Drawing.Point(27, 55);

@@ -75,7 +75,7 @@ namespace Mikrotik_Administrador.Items
                 var listaPlanes = await obj.GetPlanesByIdMikrotik(idMikrotik);
                 listaPlanes.Insert(0, new PlanModel { Id = 0, Nombre = "Selecciona un plan", Estatus = true, IsAntena = false });
 
-                var planesActivos = listaPlanes.Where(x => x.Estatus == true && x.Precio > 0).ToList();
+                var planesActivos = listaPlanes.Where(x => x.Estatus == true).ToList();
 
                 // Evitamos que dispare lógica a medias mientras cambiamos el DataSource
                 CBPlanes.SelectedIndexChanged -= CBPlanes_SelectedIndexChanged;
@@ -85,6 +85,7 @@ namespace Mikrotik_Administrador.Items
                     CBPlanes.ValueMember = "Id";
                     CBPlanes.DataSource = planesActivos;
                     CBPlanes.SelectedIndex = 0;
+                    CBPlanes.Enabled = true;
                 }
                 finally
                 {

@@ -29,12 +29,12 @@
         private void InitializeComponent()
         {
             this.panelContenedor = new System.Windows.Forms.Panel();
-            this.btnContinuar = new System.Windows.Forms.Button();
-            this.lblMikrotik = new System.Windows.Forms.Label();
-            this.CBMikrotiks = new System.Windows.Forms.ComboBox();
+            this.lblInfoPlan = new System.Windows.Forms.Label();
             this.lblPlan = new System.Windows.Forms.Label();
             this.CBPlanes = new System.Windows.Forms.ComboBox();
-            this.lblInfoPlan = new System.Windows.Forms.Label();
+            this.lblMikrotik = new System.Windows.Forms.Label();
+            this.CBMikrotiks = new System.Windows.Forms.ComboBox();
+            this.btnContinuar = new System.Windows.Forms.Button();
             this.panelContenedor.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -53,39 +53,16 @@
             this.panelContenedor.Size = new System.Drawing.Size(509, 274);
             this.panelContenedor.TabIndex = 4;
             // 
-            // btnContinuar
+            // lblInfoPlan
             // 
-            this.btnContinuar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(204)))), ((int)(((byte)(113)))));
-            this.btnContinuar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnContinuar.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnContinuar.ForeColor = System.Drawing.Color.White;
-            this.btnContinuar.Location = new System.Drawing.Point(366, 224);
-            this.btnContinuar.Name = "btnContinuar";
-            this.btnContinuar.Size = new System.Drawing.Size(120, 38);
-            this.btnContinuar.TabIndex = 5;
-            this.btnContinuar.Text = "Continuar";
-            this.btnContinuar.UseVisualStyleBackColor = false;
-            this.btnContinuar.Click += new System.EventHandler(this.btnContinuar_Click);
-            // 
-            // lblMikrotik
-            // 
-            this.lblMikrotik.AutoSize = true;
-            this.lblMikrotik.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblMikrotik.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
-            this.lblMikrotik.Location = new System.Drawing.Point(23, 9);
-            this.lblMikrotik.Name = "lblMikrotik";
-            this.lblMikrotik.Size = new System.Drawing.Size(87, 25);
-            this.lblMikrotik.TabIndex = 6;
-            this.lblMikrotik.Text = "Mikrotik:";
-            // 
-            // CBMikrotiks
-            // 
-            this.CBMikrotiks.FormattingEnabled = true;
-            this.CBMikrotiks.Location = new System.Drawing.Point(28, 48);
-            this.CBMikrotiks.Name = "CBMikrotiks";
-            this.CBMikrotiks.Size = new System.Drawing.Size(374, 33);
-            this.CBMikrotiks.TabIndex = 7;
-            this.CBMikrotiks.SelectedIndexChanged += new System.EventHandler(this.CBMikrotiks_SelectedIndexChanged);
+            this.lblInfoPlan.AutoSize = true;
+            this.lblInfoPlan.Font = new System.Drawing.Font("Segoe UI Semibold", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblInfoPlan.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
+            this.lblInfoPlan.Location = new System.Drawing.Point(24, 177);
+            this.lblInfoPlan.Name = "lblInfoPlan";
+            this.lblInfoPlan.Size = new System.Drawing.Size(408, 23);
+            this.lblInfoPlan.TabIndex = 10;
+            this.lblInfoPlan.Text = "Información de plan: Costo $0.00, Velocidad 0M/0M";
             // 
             // lblPlan
             // 
@@ -100,6 +77,7 @@
             // 
             // CBPlanes
             // 
+            this.CBPlanes.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.CBPlanes.FormattingEnabled = true;
             this.CBPlanes.Location = new System.Drawing.Point(28, 129);
             this.CBPlanes.Name = "CBPlanes";
@@ -107,16 +85,40 @@
             this.CBPlanes.TabIndex = 9;
             this.CBPlanes.SelectedIndexChanged += new System.EventHandler(this.CBPlanes_SelectedIndexChanged);
             // 
-            // lblInfoPlan
+            // lblMikrotik
             // 
-            this.lblInfoPlan.AutoSize = true;
-            this.lblInfoPlan.Font = new System.Drawing.Font("Segoe UI Semibold", 8.5F, System.Drawing.FontStyle.Bold);
-            this.lblInfoPlan.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
-            this.lblInfoPlan.Location = new System.Drawing.Point(24, 177);
-            this.lblInfoPlan.Name = "lblInfoPlan";
-            this.lblInfoPlan.Size = new System.Drawing.Size(408, 23);
-            this.lblInfoPlan.TabIndex = 10;
-            this.lblInfoPlan.Text = "Información de plan: Costo $0.00, Velocidad 0M/0M";
+            this.lblMikrotik.AutoSize = true;
+            this.lblMikrotik.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMikrotik.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
+            this.lblMikrotik.Location = new System.Drawing.Point(23, 9);
+            this.lblMikrotik.Name = "lblMikrotik";
+            this.lblMikrotik.Size = new System.Drawing.Size(87, 25);
+            this.lblMikrotik.TabIndex = 6;
+            this.lblMikrotik.Text = "Mikrotik:";
+            // 
+            // CBMikrotiks
+            // 
+            this.CBMikrotiks.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.CBMikrotiks.FormattingEnabled = true;
+            this.CBMikrotiks.Location = new System.Drawing.Point(28, 48);
+            this.CBMikrotiks.Name = "CBMikrotiks";
+            this.CBMikrotiks.Size = new System.Drawing.Size(374, 33);
+            this.CBMikrotiks.TabIndex = 7;
+            this.CBMikrotiks.SelectedIndexChanged += new System.EventHandler(this.CBMikrotiks_SelectedIndexChanged);
+            // 
+            // btnContinuar
+            // 
+            this.btnContinuar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(204)))), ((int)(((byte)(113)))));
+            this.btnContinuar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnContinuar.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnContinuar.ForeColor = System.Drawing.Color.White;
+            this.btnContinuar.Location = new System.Drawing.Point(366, 224);
+            this.btnContinuar.Name = "btnContinuar";
+            this.btnContinuar.Size = new System.Drawing.Size(120, 38);
+            this.btnContinuar.TabIndex = 5;
+            this.btnContinuar.Text = "Continuar";
+            this.btnContinuar.UseVisualStyleBackColor = false;
+            this.btnContinuar.Click += new System.EventHandler(this.btnContinuar_Click);
             // 
             // PlanesyMikrotiks
             // 

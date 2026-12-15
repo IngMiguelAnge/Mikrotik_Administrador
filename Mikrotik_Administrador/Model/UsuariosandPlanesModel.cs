@@ -5,7 +5,7 @@ namespace Mikrotik_Administrador.Model
     public class UsuariosandPlanesModel
     {
         public int IdCliente { get; set; }
-        public string Cliente { get; set; }
+        public string Titular { get; set; }
         public int IdUser { get; set; }
         public string Usuario { get; set; }
         public int IdPlan { get; set; }

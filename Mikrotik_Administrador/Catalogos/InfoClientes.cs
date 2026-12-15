@@ -246,7 +246,7 @@ namespace Mikrotik_Administrador
                     ServiciosCliente s = new ServiciosCliente();
                     s.IdCliente = Convert.ToInt32(Id);
                     s.IdResponsable = IdResponsable;
-                    s.NombreCliente = DGVClientes.Rows[e.RowIndex].Cells["Nombre"].Value.ToString();
+                    s.NombreCliente = DGVClientes.Rows[e.RowIndex].Cells["Titular"].Value.ToString();
                     s.ShowDialog();
                     CargarClientes();
                     break;

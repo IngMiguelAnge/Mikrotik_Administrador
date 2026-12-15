@@ -19,7 +19,7 @@ namespace Mikrotik_Administrador.Model
         public int IdMikrotikOriginal { get; set; }
         public string MikrotikOriginal { get; set; }
         public int? IdCliente { get; set; }
-        public string Cliente { get; set; }
+        public string Titular { get; set; }
         public string Tipo { get; set; }
     }
 }
