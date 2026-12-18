@@ -50,6 +50,7 @@
             this.lblCantidadRecibida = new System.Windows.Forms.Label();
             this.lblTotalPagado = new System.Windows.Forms.Label();
             this.lblFaltanteTotal = new System.Windows.Forms.Label();
+            this.CBCondonar = new System.Windows.Forms.CheckBox();
             ((System.ComponentModel.ISupportInitialize)(this.PBImagen)).BeginInit();
             this.panelTop.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.NUDCantidad)).BeginInit();
@@ -193,6 +194,7 @@
             // panelTop
             // 
             this.panelTop.BackColor = System.Drawing.Color.White;
+            this.panelTop.Controls.Add(this.CBCondonar);
             this.panelTop.Controls.Add(this.lblFaltante);
             this.panelTop.Controls.Add(this.lblTotalServicio);
             this.panelTop.Controls.Add(this.lblTotalVenta);
@@ -219,7 +221,7 @@
             this.panelTop.Name = "panelTop";
             this.panelTop.Size = new System.Drawing.Size(769, 651);
             this.panelTop.TabIndex = 0;
-           // 
+            // 
             // lblFaltante
             // 
             this.lblFaltante.AutoSize = true;
@@ -327,6 +329,18 @@
             this.lblFaltanteTotal.TabIndex = 13;
             this.lblFaltanteTotal.Text = "Total a pagar: $0.00";
             // 
+            // CBCondonar
+            // 
+            this.CBCondonar.AutoSize = true;
+            this.CBCondonar.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.CBCondonar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(115)))), ((int)(((byte)(126)))));
+            this.CBCondonar.Location = new System.Drawing.Point(31, 530);
+            this.CBCondonar.Name = "CBCondonar";
+            this.CBCondonar.Size = new System.Drawing.Size(250, 29);
+            this.CBCondonar.TabIndex = 19;
+            this.CBCondonar.Text = "¿Condonar mensualidad?";
+            this.CBCondonar.UseVisualStyleBackColor = true;
+            // 
             // Pagar
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(10F, 25F);
@@ -374,5 +388,6 @@
         private System.Windows.Forms.Label lblTotalVenta;
         private System.Windows.Forms.Label lblTotalServicio;
         private System.Windows.Forms.Label lblFaltante;
+        private System.Windows.Forms.CheckBox CBCondonar;
     }
 }

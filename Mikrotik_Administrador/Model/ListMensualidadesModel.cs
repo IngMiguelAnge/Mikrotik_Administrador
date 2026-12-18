@@ -11,6 +11,7 @@ namespace Mikrotik_Administrador.Model
         public string Responsable { get; set; }
         public decimal Mensualidad { get; set; }
         public decimal Recibido { get; set; }
+        public decimal Condonado { get; set; }
         public decimal Faltante { get; set; }
         public string Estatus { get; set; }
     }

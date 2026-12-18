@@ -14,5 +14,6 @@ namespace Mikrotik_Administrador.Model
         public byte[] Imagen { get; set; }
         public int IdMensualidad { get; set; }
         public int IdUsuario { get; set; }
+        public bool Condonacion { get; set; }
     }
 }

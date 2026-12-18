@@ -97,11 +97,13 @@ namespace Mikrotik_Administrador.Items
             decimal TotalMensualidad = 0m;
             ListaPagos = new List<ListMensualidadesModel>();
             BuscarExtras();
+            CBCondonar.Visible = false;
             if (IdHistorial == 0)
             {
                 CBBanco.SelectedIndex = 0;
                 if (IdExtra == 0)
                 {
+                    CBCondonar.Visible = true;
                     //Saca el total por todas las mensualidades
                     List<MensualidadModel> ListaMensualidades = new List<MensualidadModel>();
                     ListaMensualidades = obj.GetFaltantesPagarbyIdUsuarioM(IdUsuarioM).Result.ToList();
@@ -165,6 +167,7 @@ namespace Mikrotik_Administrador.Items
             {
                 if (IdExtra == 0)
                 {
+                    CBCondonar.Visible = true;
                     var Pago = obj.GetHistorialPagosById(IdHistorial).Result;
                     PagoOriginal = Pago.Cantidad;
                     var Pagos = obj.GetHistorialPagos(Pago.IdMensualidad, string.Empty, 0, 0);
@@ -190,6 +193,7 @@ namespace Mikrotik_Administrador.Items
                     dtpFechaPago.Value = Pago.FechaRecibido;
                     NUDCantidad.Value = Pago.Cantidad;
                     NUDCantidad.Visible = true;
+                    CBCondonar.Checked = Pago.Condonacion;
                     lblCantidadRecibida.Visible = true;
                     ListaPagos.Add(new ListMensualidadesModel
                     {
@@ -339,7 +343,8 @@ namespace Mikrotik_Administrador.Items
                             IdBanco = (int)CBBanco.SelectedValue,
                             Referencia = txtReferencia.Text.Trim(),
                             Imagen = ImageToByteArray(),
-                            IdUsuario = IdResponsable
+                            IdUsuario = IdResponsable,
+                            Condonacion = CBCondonar.Checked
                         };
                         
                         var result = obj.SaveHistorialPagos(sv).Result;
@@ -393,7 +398,8 @@ namespace Mikrotik_Administrador.Items
                                 IdBanco = (int)CBBanco.SelectedValue,
                                 Referencia = txtReferencia.Text.Trim(),
                                 Imagen = ImageToByteArray(),
-                                IdUsuario = IdResponsable
+                                IdUsuario = IdResponsable,
+                                Condonacion = CBCondonar.Checked
                             };
                             
                             var result2 = obj.SaveHistorialPagos(sv).Result;
@@ -454,7 +460,8 @@ namespace Mikrotik_Administrador.Items
                             IdBanco = (int)CBBanco.SelectedValue,
                             Referencia = txtReferencia.Text.Trim(),
                             Imagen = ImageToByteArray(),
-                            IdUsuario = IdResponsable
+                            IdUsuario = IdResponsable,
+                            Condonacion = CBCondonar.Checked,
                         };
                         
                         var result = obj.SaveHistorialPagos(sv).Result;
@@ -507,7 +514,8 @@ namespace Mikrotik_Administrador.Items
                             IdBanco = (int)CBBanco.SelectedValue,
                             Referencia = txtReferencia.Text.Trim(),
                             Imagen = ImageToByteArray(),
-                            IdUsuario = IdResponsable
+                            IdUsuario = IdResponsable,
+                            Condonacion = CBCondonar.Checked
                         };
                         
                         int res = obj.SaveHistorialPagos(sv).Result;

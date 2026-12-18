@@ -5,6 +5,7 @@ namespace Mikrotik_Administrador.Model
     public class ListHistorialPagosModel
     {
         public int Id { get; set; }
+        public string PagoCondonado { get; set; }
         public DateTime FechaRecibido { get; set; }
         public decimal Cantidad { get; set; }
         public string Estatus { get; set; }

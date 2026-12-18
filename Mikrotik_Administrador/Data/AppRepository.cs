@@ -2260,6 +2260,7 @@ namespace Mikrotik_Administrador.Data
             return new HistorialPagosModel()
             {
                 Id = (int)reader["Id"],
+                Condonacion = (bool)reader["Condonacion"],
                 FechaRecibido = (DateTime)reader["FechaRecibido"],
                 Cantidad = (decimal)reader["Cantidad"],
                 Comentario = (string)reader["Comentario"],
@@ -2288,6 +2289,7 @@ namespace Mikrotik_Administrador.Data
                         cmd.Parameters.Add(new SqlParameter("@Referencia", obj.Referencia));
                         cmd.Parameters.Add(new SqlParameter("@Imagen", obj.Imagen));
                         cmd.Parameters.Add(new SqlParameter("@IdUsuario", obj.IdUsuario));
+                        cmd.Parameters.Add(new SqlParameter("@Condonacion", obj.Condonacion));
                         SqlParameter outputParam = new SqlParameter("@VResp", System.Data.SqlDbType.Int)
                         {
                             Direction = System.Data.ParameterDirection.Output
@@ -2435,6 +2437,7 @@ namespace Mikrotik_Administrador.Data
             {
                 Id = (int)reader["Id"],
                 FechaRecibido = (DateTime)reader["FechaRecibido"],
+                PagoCondonado = (string)reader["Condonado"],
                 Cantidad = (decimal)reader["Cantidad"],
                 Estatus = (string)reader["Estatus"],
                 Banco = (string)reader["Banco"],
@@ -2821,6 +2824,7 @@ namespace Mikrotik_Administrador.Data
                 Responsable = (string)reader["Responsable"],
                 Mensualidad = (decimal)reader["Mensualidad"],
                 Recibido = (decimal)reader["Recibido"],
+                Condonado = (decimal)reader["Condonado"],
                 Faltante = (decimal)reader["Faltante"],
                 Estatus = (string)reader["Estatus"],
             };

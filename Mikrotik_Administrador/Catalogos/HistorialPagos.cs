@@ -119,6 +119,18 @@ namespace Mikrotik_Administrador.Catalogos
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
+            if (IdExtra == 0)
+            {
+                dgvHistorialPagos.Columns.Add(new DataGridViewTextBoxColumn
+                {
+                    Name = "PagoCondonado",
+                    HeaderText = "Pago Condonado",
+                    DataPropertyName = "PagoCondonado",
+                    ReadOnly = true,
+                    AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
+                    SortMode = DataGridViewColumnSortMode.Automatic
+                });
+            }
             dgvHistorialPagos.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "Cantidad",

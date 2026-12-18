@@ -177,6 +177,20 @@ namespace Mikrotik_Administrador.Catalogos
             });
             dgvMensualidades.Columns.Add(new DataGridViewTextBoxColumn
             {
+                Name = "Condonado",
+                HeaderText = "Condonado",
+                DataPropertyName = "Condonado",
+                ReadOnly = true,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
+                SortMode = DataGridViewColumnSortMode.Automatic,
+                DefaultCellStyle = new DataGridViewCellStyle
+                {
+                    Format = "C2", // Aplica formato de moneda local (ej: $120.00 o $120.50)
+                    FormatProvider = new System.Globalization.CultureInfo("es-MX") // Forzado a pesos mexicanos
+                }
+            });
+            dgvMensualidades.Columns.Add(new DataGridViewTextBoxColumn
+            {
                 Name = "Faltante",
                 HeaderText = "Faltante",
                 DataPropertyName = "Faltante",
