@@ -45,7 +45,7 @@ namespace Mikrotik_Administrador.Items
                 CBAccion.Items.Clear();
                 CBAccion.Items.Add("Seleccione");
                 CBAccion.Items.Add("Editar");
-                CBAccion.Items.Add("Suspensiones");
+                CBAccion.Items.Add("Notas");
                 CBAccion.Items.Add("Instalaciones");
                 CBAccion.Items.Add("Extras");
                 CBAccion.Items.Add("Cambios");

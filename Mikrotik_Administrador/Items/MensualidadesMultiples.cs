@@ -630,17 +630,43 @@ namespace Mikrotik_Administrador.Catalogos
                                 bool tieneComentarioEnCero = textoCelda == "0" && !string.IsNullOrWhiteSpace(comentario);
                                 bool esMarcaEspecial = textoMayus == "OJO" || textoMayus == "P";
                                 bool esNumeroDistintoDeCero = pagoEvaluado != 0m;
+                                DateTime fechaCorteActual = ObtenerFechaCorteMes(Anio, i, DiaCorte);
 
+                                DateTime fechaInicio = (Instalacion.Year == Anio && Instalacion.Month == i)
+                                    && Modalidad.ToUpper() == "INSTALACIÓN"
+                                    ? Instalacion
+                                    : fechaCorteActual;
+                                if (textoMayus == "N")
+                                {
+                                    ListSuspensionesModel AgregarSuspension = new ListSuspensionesModel()
+                                    {
+                                        Id = IdSuspension,
+                                        Fecha = fechaInicio,
+                                        Estatus = "Activo",
+                                        Nota = comentario,
+                                        IdUsuarioM = IdUsuarioM,
+                                    };
+                                    ListSuspensiones.Add(AgregarSuspension);
+
+                                    SuspensionModel susp = new SuspensionModel()
+                                    {
+                                        Id = IdSuspension,
+                                        Fecha = fechaInicio,
+                                        Nota = comentario,
+                                        Estatus = true,
+                                        IdUsuarioM = IdUsuarioM,
+                                        IdUsuario = IdResponsable,
+                                    };
+                                    MisSuspensiones.Add(susp);
+                                    IdSuspension++;
+                                    Correr += 1;
+                                    continue;
+                                }
                                 if (!string.IsNullOrWhiteSpace(textoCelda) &&
                                     (esNumeroDistintoDeCero || tieneComentarioEnCero || esMarcaEspecial))
                                 {
                                     decimal Pago = pagoEvaluado;
-                                    DateTime fechaCorteActual = ObtenerFechaCorteMes(Anio, i, DiaCorte);
-
-                                    DateTime fechaInicio = (Instalacion.Year == Anio && Instalacion.Month == i)
-                                        && Modalidad.ToUpper() == "INSTALACIÓN"
-                                        ? Instalacion
-                                        : fechaCorteActual;
+      
 
                                     DateTime fechaLimite = fechaInicio == Instalacion
                                         ? fechaCorteActual.AddMonths(1)
@@ -987,7 +1013,7 @@ namespace Mikrotik_Administrador.Catalogos
             {
                 Name = "btnSuspension",
                 HeaderText = "Acción",
-                Text = "Suspensión",
+                Text = "Notas",
                 UseColumnTextForButtonValue = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells,
                 FlatStyle = FlatStyle.Flat,

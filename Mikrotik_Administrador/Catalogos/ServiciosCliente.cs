@@ -613,7 +613,7 @@ namespace Mikrotik_Administrador
                                 MessageBox.Show("Error al actualizar el servicio, favor de revisar la información.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                             }
                             break;
-                        case "Suspensiones":
+                        case "Notas":
                             Suspensiones sus = new Suspensiones();
                             sus.IdUsuarioM = Id;
                             sus.IdResponsable = IdResponsable;
