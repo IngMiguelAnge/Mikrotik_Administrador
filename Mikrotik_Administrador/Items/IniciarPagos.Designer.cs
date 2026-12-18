@@ -41,6 +41,7 @@
             this.lblDiaCorte = new System.Windows.Forms.Label();
             this.NUDCorte = new System.Windows.Forms.NumericUpDown();
             this.lblDias = new System.Windows.Forms.Label();
+            this.btnBase = new System.Windows.Forms.Button();
             this.panelContenedor.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.NUDCorte)).BeginInit();
             this.SuspendLayout();
@@ -81,6 +82,7 @@
             // 
             // panelContenedor
             // 
+            this.panelContenedor.Controls.Add(this.btnBase);
             this.panelContenedor.Controls.Add(this.lblSincambios);
             this.panelContenedor.Controls.Add(this.lblCostoFinal);
             this.panelContenedor.Controls.Add(this.lblMensualidadOriginal);
@@ -212,6 +214,20 @@
             this.lblDias.TabIndex = 3;
             this.lblDias.Text = "Día de corte:";
             // 
+            // btnBase
+            // 
+            this.btnBase.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(204)))), ((int)(((byte)(113)))));
+            this.btnBase.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnBase.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnBase.ForeColor = System.Drawing.Color.White;
+            this.btnBase.Location = new System.Drawing.Point(24, 429);
+            this.btnBase.Name = "btnBase";
+            this.btnBase.Size = new System.Drawing.Size(120, 38);
+            this.btnBase.TabIndex = 13;
+            this.btnBase.Text = "Base";
+            this.btnBase.UseVisualStyleBackColor = false;
+            this.btnBase.Click += new System.EventHandler(this.btnBase_Click);
+            // 
             // IniciarPagos
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(10F, 25F);
@@ -249,5 +265,6 @@
         private System.Windows.Forms.Label lblMensualidadOriginal;
         private System.Windows.Forms.Label lblCostoFinal;
         private System.Windows.Forms.Label lblSincambios;
+        private System.Windows.Forms.Button btnBase;
     }
 }

@@ -183,7 +183,7 @@ namespace Mikrotik_Administrador.Items
                 ListExtras.Where(x => x.Tipo == "Venta").Sum(x => x.TotalPendiente) : 0;
             decimal Servicios = ListExtras != null ?
                 ListExtras.Where(x => x.Tipo == "Servicio").Sum(x => x.TotalPendiente) : 0;
-            if (IdExtra != 0 && ListExtras.First().Tipo == "Prestamo")
+            if (IdExtra != 0 && ListExtras?.FirstOrDefault()?.Tipo == "Prestamo")
             {
                 Ventas = ListExtras != null ?
                 ListExtras.Where(x => x.Tipo == "Prestamo").Sum(x => x.TotalPendiente) : 0;

@@ -668,7 +668,7 @@ namespace Mikrotik_Administrador
                             servicio.IdResponsable = IdResponsable;
                             servicio.Id = Id;
                             servicio.Tipo = (string)DGVServicios.Rows[e.RowIndex].Cells["Tipo"].Value;
-                            servicio.Show();
+                            servicio.ShowDialog();
                             BuscarServicios();
                             break;
                     }

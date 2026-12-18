@@ -148,7 +148,6 @@
             this.txtContraseña.Name = "txtContraseña";
             this.txtContraseña.Size = new System.Drawing.Size(267, 33);
             this.txtContraseña.TabIndex = 15;
-            this.txtContraseña.Visible = false;
             // 
             // btnGuardar
             // 

@@ -466,5 +466,10 @@ namespace Mikrotik_Administrador.Items
         {
           await CambiarFecha();
         }
+
+        private void btnBase_Click(object sender, EventArgs e)
+        {
+            DialogResult = DialogResult.OK;
+        }
     }
 }

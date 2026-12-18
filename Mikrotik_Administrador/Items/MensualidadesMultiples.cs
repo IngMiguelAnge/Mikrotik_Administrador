@@ -651,7 +651,15 @@ namespace Mikrotik_Administrador.Catalogos
                                         if (ultimaFechaLimitePorServicio.TryGetValue(IdUsuarioM, out DateTime fechaLimiteAnterior))
                                         {
                                             fechaInicio = fechaLimiteAnterior;
-                                            fechaLimite = fechaCorteActual;
+                                            DateTime nuevaFechaLimite = fechaCorteActual;
+
+                                            if (nuevaFechaLimite <= fechaInicio)
+                                            {
+                                                DateTime mesSiguiente = fechaInicio.AddMonths(1);
+                                                nuevaFechaLimite = ObtenerFechaCorteMes(mesSiguiente.Year, mesSiguiente.Month, DiaCorte);
+                                            }
+
+                                            fechaLimite = nuevaFechaLimite;
                                         }
 
                                         prorrateoAplicadoEnCambio.Add(IdUsuarioM);
