@@ -264,7 +264,7 @@ namespace Mikrotik_Administrador
                             }
                             AppRepository obje = new AppRepository();
                             var DatosServicioe = obje.GetUsuariosMikrotiksById(Id).Result;
-                            var DatosMikrotikActuale = obje.GetMikrotikById(DatosServicioe.IdPlan).Result;
+                            var DatosMikrotikActuale = obje.GetMikrotikById(DatosServicioe.IdMikrotik).Result;
                             var DatosPlanActuale = obje.GetPlanById(DatosServicioe.IdPlan).Result;
                             if (mikrotik != null)
                             {
@@ -350,7 +350,7 @@ namespace Mikrotik_Administrador
                         case "Desactivar":
                             AppRepository objd = new AppRepository();
                             var DatosServiciod = objd.GetUsuariosMikrotiksById(Id).Result;
-                            var DatosMikrotikActuald = objd.GetMikrotikById(DatosServiciod.IdPlan).Result;
+                            var DatosMikrotikActuald = objd.GetMikrotikById(DatosServiciod.IdMikrotik).Result;
                             var DatosPlanActuald = objd.GetPlanById(DatosServiciod.IdPlan).Result;
                             if (mikrotik != null)
                             {
@@ -463,7 +463,7 @@ namespace Mikrotik_Administrador
                                 { return; }
                             }
                             var DatosServicio = objs.GetUsuariosMikrotiksById(Id).Result;
-                            var DatosMikrotikActual = objs.GetMikrotikById(DatosServicio.IdPlan).Result;
+                            var DatosMikrotikActual = objs.GetMikrotikById(DatosServicio.IdMikrotik).Result;
                             var DatosPlanActual = objs.GetPlanById(DatosServicio.IdPlan).Result;
                             string Comment = string.Empty;
                             if (DatosPlanActual.IsAntena)

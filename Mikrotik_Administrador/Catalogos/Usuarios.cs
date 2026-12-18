@@ -277,13 +277,11 @@ namespace Mikrotik_Administrador
             cbTodos.Visible = true;
             CBAsignar.Visible = true;
             BtnAsignar.Visible = true;
-            BtnEliminar.Visible = true;
             progressBar1.Style = ProgressBarStyle.Marquee; // La barra empieza a moverse sola
             progressBar1.MarqueeAnimationSpeed = 30; // Velocidad de la animación
             BtnBuscar.Enabled = false;
             BtnAsignar.Enabled = false;
             btnClientesSin.Enabled = false;
-            BtnEliminar.Enabled = false;
             int IdMikrotik = CBTodosMikrotiks.Checked == true ? 0 : (int)CBMikrotiks.SelectedValue;
             try
             {
@@ -339,7 +337,6 @@ namespace Mikrotik_Administrador
                 BtnBuscar.Enabled = true; // Rehabilitamos el botón
                 BtnAsignar.Enabled = true;
                 btnClientesSin.Enabled = true;
-                BtnEliminar.Enabled = true;
             }
         }
         private void BtnBuscar_Click(object sender, EventArgs e)
@@ -357,7 +354,6 @@ namespace Mikrotik_Administrador
                     return;
                 }
             }
-            BtnEliminar.Visible = true;
             BuscarUsuarios(false);
         }
         private void CBTodosMikrotiks_CheckedChanged(object sender, EventArgs e)
@@ -407,7 +403,6 @@ namespace Mikrotik_Administrador
             btnClientesSin.Enabled = false;
             BtnAsignar.Enabled = false;
             BtnBuscar.Enabled = false;
-            BtnEliminar.Enabled = false;
             try
             {
                 List<UsuariosModel> Seleccionados = new List<UsuariosModel>();
@@ -456,7 +451,6 @@ namespace Mikrotik_Administrador
                 btnClientesSin.Enabled = true;
                 BtnAsignar.Enabled = true;
                 BtnBuscar.Enabled = true;
-                BtnEliminar.Enabled = true;
                 progressBar1.Style = ProgressBarStyle.Blocks; // Detenemos el movimiento
                 progressBar1.Value = 100;
             }
@@ -543,7 +537,6 @@ namespace Mikrotik_Administrador
             cbTodos.Visible = false;
             CBAsignar.Visible = false;
             BtnAsignar.Visible = false;
-            BtnEliminar.Visible = false;
             AppRepository obj = new AppRepository();
             try
             {
@@ -568,7 +561,6 @@ namespace Mikrotik_Administrador
 
         private async void btnClientesSin_Click(object sender, EventArgs e)
         {
-            BtnEliminar.Visible = false;
             await CargarClientesSin();
         }
         private async void dgvUsuarios_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -864,7 +856,6 @@ namespace Mikrotik_Administrador
             btnClientesSin.Enabled = false;
             BtnAsignar.Enabled = false;
             BtnBuscar.Enabled = false;
-            BtnEliminar.Enabled = false;
             try
             {
                 List<UsuariosModel> Seleccionados = new List<UsuariosModel>();
@@ -912,7 +903,6 @@ namespace Mikrotik_Administrador
                 btnClientesSin.Enabled = true;
                 BtnAsignar.Enabled = true;
                 BtnBuscar.Enabled = true;
-                BtnEliminar.Enabled = true;
                 progressBar1.Style = ProgressBarStyle.Blocks; // Detenemos el movimiento
                 progressBar1.Value = 100;
             }

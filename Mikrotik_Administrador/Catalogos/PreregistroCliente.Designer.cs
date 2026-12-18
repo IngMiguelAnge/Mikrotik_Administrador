@@ -291,6 +291,7 @@
             // CBMikrotiks
             // 
             this.CBMikrotiks.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.CBMikrotiks.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.CBMikrotiks.FormattingEnabled = true;
             this.CBMikrotiks.Location = new System.Drawing.Point(3, 31);
             this.CBMikrotiks.Name = "CBMikrotiks";
@@ -310,6 +311,7 @@
             // CBPlanes
             // 
             this.CBPlanes.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.CBPlanes.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.CBPlanes.Enabled = false;
             this.CBPlanes.FormattingEnabled = true;
             this.CBPlanes.Location = new System.Drawing.Point(530, 31);

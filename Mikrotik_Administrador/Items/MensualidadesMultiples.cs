@@ -409,6 +409,35 @@ namespace Mikrotik_Administrador.Catalogos
             }
 
         }
+        private static decimal CalcularMontoProrrateado(
+     decimal precioPlan,
+     int diaCorteAnterior,
+     int diaCorteNuevo,
+     int anio,
+     int mes,
+     int diasBaseMes = 30)
+        {
+            if (precioPlan <= 0m || diaCorteAnterior == diaCorteNuevo)
+            {
+                return precioPlan;
+            }
+
+            int diasMesAnterior = DateTime.DaysInMonth(anio, mes);
+            int diaInicio = Math.Min(Math.Max(diaCorteAnterior, 1), diasMesAnterior);
+            int diaFin = Math.Min(Math.Max(diaCorteNuevo, 1), diasBaseMes);
+
+            int diasTranscurridos = diaFin >= diaInicio
+                ? diaFin - diaInicio
+                : (diasBaseMes - diaInicio) + diaFin;
+
+            if (diasTranscurridos <= 0)
+            {
+                return precioPlan;
+            }
+
+            decimal monto = (precioPlan / diasBaseMes) * diasTranscurridos;
+            return Math.Round(monto, 2, MidpointRounding.AwayFromZero);
+        }
         private static decimal EvaluarPagoCelda(ClosedXML.Excel.IXLCell celda, string textoCelda)
         {
             // 1. Si la celda ya es numérica o tiene fórmula evaluada por Excel/ClosedXML
@@ -497,6 +526,7 @@ namespace Mikrotik_Administrador.Catalogos
             ListInstalacion = new List<InstalacionModel>();
             ListSuspensiones = new List<ListSuspensionesModel>();
             MisSuspensiones = new List<SuspensionModel>();
+
             try
             {
                 await Task.Run(() =>
@@ -504,38 +534,44 @@ namespace Mikrotik_Administrador.Catalogos
                     using (var workbook = new ClosedXML.Excel.XLWorkbook(rutaArchivo))
                     {
                         var wsCambios = workbook.Worksheet("Mensualidades");
-                        bool primeraFila = true;
                         AppRepository obj = new AppRepository();
 
                         int IdMensualidad = 1;
                         int IdInstalacion = 1;
                         int IdSuspension = 1;
-                        foreach (var row in wsCambios.RowsUsed())
-                        {
-                            if (primeraFila)
+
+                        var ultimoDiaCortePorServicio = new Dictionary<int, int>();
+                        var ultimaFechaLimitePorServicio = new Dictionary<int, DateTime>();
+                        var prorrateoAplicadoEnCambio = new HashSet<int>();
+
+                        var filasDatos = wsCambios.RowsUsed()
+                            .Skip(1)
+                            .Where(r => !r.IsEmpty())
+                            .OrderBy(r =>
                             {
-                                primeraFila = false;
-                                continue;
-                            }
+                                int.TryParse(r.Cell(6).GetFormattedString().Trim(), out int anioRow);
+                                return anioRow;
+                            })
+                            .ToList();
 
-                            // Omite filas completamente vacías si existieran
-                            if (row.IsEmpty()) continue;
-
+                        foreach (var row in filasDatos)
+                        {
                             filaCambios += 1;
                             int IdUsuarioM = Convert.ToInt32(row.Cell(3).GetValue<int>());
                             var DatosUsuarioM = obj.GetUsuariosMikrotiksById(IdUsuarioM).Result;
                             var DatosPlan = obj.GetPlanById(DatosUsuarioM.IdPlanOriginal).Result;
-                            //var DatosResponsable = obj.GetUsuariosbyId(IdResponsable).Result;
 
                             int Correr = 7;
                             int Anio = Convert.ToInt32(row.Cell(6).GetValue<int>());
                             int DiaCorte = Convert.ToInt32(row.Cell(19).GetValue<int>());
                             DateTime Instalacion = row.Cell(26).DataType == ClosedXML.Excel.XLDataType.DateTime
-                            ? row.Cell(26).GetDateTime()
-                            : Convert.ToDateTime(row.Cell(26).GetString().Trim());
+                                ? row.Cell(26).GetDateTime()
+                                : Convert.ToDateTime(row.Cell(26).GetString().Trim());
                             string Modalidad = row.Cell(28).GetValue<string>().Trim();
                             var celdaSuspension = row.Cell(21);
-                            var CommentSuspension = celdaSuspension.HasComment ? (celdaSuspension.GetComment().Text ?? string.Empty).Trim() : string.Empty;
+                            var CommentSuspension = celdaSuspension.HasComment
+                                ? (celdaSuspension.GetComment().Text ?? string.Empty).Trim()
+                                : string.Empty;
 
                             string textoSuspension = celdaSuspension.GetFormattedString().Trim();
                             DateTime? Suspencion = null;
@@ -553,6 +589,7 @@ namespace Mikrotik_Administrador.Catalogos
                             {
                                 Suspencion = fechaSuspParseada;
                             }
+
                             DateTime? fechaSusp = Suspencion?.Date;
                             if (fechaSusp != null || !string.IsNullOrEmpty(CommentSuspension))
                             {
@@ -565,6 +602,7 @@ namespace Mikrotik_Administrador.Catalogos
                                     IdUsuarioM = IdUsuarioM,
                                 };
                                 ListSuspensiones.Add(AgregarSuspension);
+
                                 SuspensionModel susp = new SuspensionModel()
                                 {
                                     Id = IdSuspension,
@@ -576,35 +614,72 @@ namespace Mikrotik_Administrador.Catalogos
                                 };
                                 MisSuspensiones.Add(susp);
                                 IdSuspension++;
-
                             }
+
+                            decimal precioBasePlan = DatosPlan?.Precio ?? 0m;
+
                             for (int i = 1; i <= 12; i++)
                             {
                                 var celda = row.Cell(Correr);
                                 string textoCelda = celda.GetFormattedString().Trim();
                                 string textoMayus = textoCelda.ToUpperInvariant();
-                                string comentario = celda.HasComment ? (celda.GetComment().Text ?? string.Empty).Trim() : string.Empty;
+                                string comentario = celda.HasComment
+                                    ? (celda.GetComment().Text ?? string.Empty).Trim()
+                                    : string.Empty;
                                 decimal pagoEvaluado = EvaluarPagoCelda(celda, textoCelda);
                                 bool tieneComentarioEnCero = textoCelda == "0" && !string.IsNullOrWhiteSpace(comentario);
                                 bool esMarcaEspecial = textoMayus == "OJO" || textoMayus == "P";
                                 bool esNumeroDistintoDeCero = pagoEvaluado != 0m;
 
-                                if (!string.IsNullOrWhiteSpace(textoCelda) && (esNumeroDistintoDeCero || tieneComentarioEnCero || esMarcaEspecial))
+                                if (!string.IsNullOrWhiteSpace(textoCelda) &&
+                                    (esNumeroDistintoDeCero || tieneComentarioEnCero || esMarcaEspecial))
                                 {
-                                    // Si es número válido usa ese número; si es "OJO", "P" o texto no numérico, queda en 0m
                                     decimal Pago = pagoEvaluado;
+                                    DateTime fechaCorteActual = ObtenerFechaCorteMes(Anio, i, DiaCorte);
+
                                     DateTime fechaInicio = (Instalacion.Year == Anio && Instalacion.Month == i)
-                                    && Modalidad.ToUpper() == "INSTALACIÓN" ? Instalacion
-                                    : ObtenerFechaCorteMes(Anio, i, DiaCorte);
-                                    DateTime fechaLimite =
-                                    fechaInicio == Instalacion ?
-                                    ObtenerFechaCorteMes(Anio, i, DiaCorte).AddMonths(1) :
-                                    fechaInicio.AddMonths(1);
-                                    if (ListMensualidades.Where(c => c.IdUsuarioM == IdUsuarioM
-                                    && c.FechaInicio == fechaInicio).Count() > 0)
+                                        && Modalidad.ToUpper() == "INSTALACIÓN"
+                                        ? Instalacion
+                                        : fechaCorteActual;
+
+                                    DateTime fechaLimite = fechaInicio == Instalacion
+                                        ? fechaCorteActual.AddMonths(1)
+                                        : fechaInicio.AddMonths(1);
+
+                                    decimal montoEsperadoMes = precioBasePlan;
+                                    bool aplicaProrrateo = ultimoDiaCortePorServicio.TryGetValue(IdUsuarioM, out int diaCorteAnterior)
+                                        && diaCorteAnterior != DiaCorte
+                                        && !prorrateoAplicadoEnCambio.Contains(IdUsuarioM);
+
+                                    if (aplicaProrrateo)
                                     {
+                                        montoEsperadoMes = CalcularMontoProrrateado(
+                                            precioBasePlan,
+                                            diaCorteAnterior,
+                                            DiaCorte,
+                                            Anio,
+                                            i);
+
+                                        if (ultimaFechaLimitePorServicio.TryGetValue(IdUsuarioM, out DateTime fechaLimiteAnterior))
+                                        {
+                                            fechaInicio = fechaLimiteAnterior;
+                                            fechaLimite = fechaCorteActual;
+                                        }
+
+                                        prorrateoAplicadoEnCambio.Add(IdUsuarioM);
+                                    }
+
+                                    if (ListMensualidades.Any(c => c.IdUsuarioM == IdUsuarioM && c.FechaInicio == fechaInicio))
+                                    {
+                                        Correr += 1;
                                         continue;
                                     }
+
+                                    ultimoDiaCortePorServicio[IdUsuarioM] = DiaCorte;
+                                    ultimaFechaLimitePorServicio[IdUsuarioM] = fechaLimite;
+
+                                    bool estaPagado = Pago > 0m && Pago >= montoEsperadoMes;
+
                                     MensualidadModel LMensualidades = new MensualidadModel()
                                     {
                                         Id = IdMensualidad,
@@ -613,16 +688,17 @@ namespace Mikrotik_Administrador.Catalogos
                                         FechaLimite = fechaLimite,
                                         IdUsuario = IdResponsable,
                                         IdUsuarioM = IdUsuarioM,
-                                        Mensualidad = DatosPlan.Precio,
-                                        Pagado = Pago <= DatosPlan.Precio ? true : false
+                                        Mensualidad = montoEsperadoMes,
+                                        Pagado = estaPagado
                                     };
                                     ListMensualidades.Add(LMensualidades);
+
                                     HistorialPagosModel hp = new HistorialPagosModel()
                                     {
                                         Id = IdMensualidad,
-                                        FechaRecibido = ObtenerFechaCorteMes(Anio, i, DiaCorte),
-                                        Cantidad = Pago <= DatosPlan.Precio ? Pago : DatosPlan.Precio,
-                                        Comentario = row.Cell(Correr).GetComment().Text,
+                                        FechaRecibido = fechaCorteActual,
+                                        Cantidad = Pago <= montoEsperadoMes ? Pago : montoEsperadoMes,
+                                        Comentario = comentario,
                                         IdBanco = 1,
                                         Banco = "PAGOS EFECTIVO",
                                         Referencia = string.Empty,
@@ -635,10 +711,12 @@ namespace Mikrotik_Administrador.Catalogos
                                 }
                                 Correr += 1;
                             }
+
                             var ultimaMensualidad = ListMensualidades
                                 .Where(x => x.IdUsuarioM == IdUsuarioM)
                                 .OrderByDescending(x => x.FechaInicio)
                                 .FirstOrDefault();
+
                             int IdCliente = Convert.ToInt32(row.Cell(1).GetValue<int>());
                             var ExistCliente = ListClientes.Where(x => x.IdCliente == IdCliente).ToList();
                             if (ExistCliente.Count <= 0)
@@ -655,16 +733,19 @@ namespace Mikrotik_Administrador.Catalogos
                                     Plan = DatosPlan.Nombre,
                                     Estatus = DatosUsuarioM.Estatus,
                                     Mikrotik = row.Cell(5).GetString().Trim(),
-                                    Mensualidad = ultimaMensualidad.FechaInicio >= DateTime.Now
-                                && ultimaMensualidad.Pagado == true ? "Pagado"
-                                : "Pendiente"
+                                    Mensualidad = ultimaMensualidad != null
+                                        && ultimaMensualidad.FechaInicio >= DateTime.Now
+                                        && ultimaMensualidad.Pagado == true
+                                        ? "Pagado"
+                                        : "Pendiente"
                                 };
                                 ListClientes.Add(cliente);
                             }
-                            if (Modalidad != string.Empty)
+
+                            if (!string.IsNullOrEmpty(Modalidad))
                             {
                                 var buscarexisteinstalacion = ListInstalaciones.Where(x => x.IdUsuarioM == IdUsuarioM
-                                && x.Fecha_Instalacion == Instalacion && x.Modalidad == Modalidad).ToList();
+                                    && x.Fecha_Instalacion == Instalacion && x.Modalidad == Modalidad).ToList();
                                 if (buscarexisteinstalacion.Count <= 0)
                                 {
                                     ListInstalacionesModel ListaInstalaciones = new ListInstalacionesModel()
@@ -679,6 +760,7 @@ namespace Mikrotik_Administrador.Catalogos
                                         Total = Convert.ToDecimal(row.Cell(43).GetValue<decimal>()),
                                     };
                                     ListInstalaciones.Add(ListaInstalaciones);
+
                                     InstalacionModel Inst = new InstalacionModel()
                                     {
                                         Id = IdInstalacion,
@@ -708,11 +790,10 @@ namespace Mikrotik_Administrador.Catalogos
                                     IdInstalacion++;
                                 }
                             }
-
-
                         }
                     }
                 });
+
                 MessageBox.Show(
                     $"Excel cargado correctamente. Filas leídas: {filaCambios}",
                     "Información",
@@ -1527,7 +1608,7 @@ namespace Mikrotik_Administrador.Catalogos
                                 MensualidadModel Men = new MensualidadModel()
                                 {
                                     Id = buscarMensualidad == null ? 0 : buscarMensualidad.Id,
-                                    Pagado = false,
+                                    Pagado = item.Pagado,
                                     IdUsuarioM = item.IdUsuarioM,
                                     DiaCorte = item.DiaCorte,
                                     FechaInicio = item.FechaInicio,

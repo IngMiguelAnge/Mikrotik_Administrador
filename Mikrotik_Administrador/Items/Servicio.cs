@@ -187,7 +187,7 @@ namespace Mikrotik_Administrador.Items
             var DatosPlanNuevo = DatosServicio.IdPlan != IdPlanSeleccionado ? obj.GetPlanById(IdPlanSeleccionado).Result: DatosPlanActual;
             var DatosPlanOriginalActual = obj.GetPlanById(DatosServicio.IdPlanOriginal).Result;
             var DatosPlanOriginalNuevo = DatosServicio.IdPlanOriginal != IdPlanOriginalSeleccionado ? obj.GetPlanById(IdPlanOriginalSeleccionado).Result : DatosPlanOriginalActual;
-            var DatosMikrotikActual = obj.GetMikrotikById(DatosServicio.IdPlan).Result;
+            var DatosMikrotikActual = obj.GetMikrotikById(DatosServicio.IdMikrotik).Result;
             var DatosMikrotikNuevo = DatosServicio.IdMikrotik != IdMikrotikSeleccionado ? obj.GetMikrotikById(IdMikrotikSeleccionado).Result : DatosMikrotikActual;
             var DatosMikrotikOriginalActual = obj.GetMikrotikById(DatosServicio.IdMikrotikOriginal).Result;
             var DatosMikrotikOriginalNuevo = DatosServicio.IdMikrotikOriginal != IdMikrotikOriginalSeleccionado ? obj.GetMikrotikById(IdMikrotikOriginalSeleccionado).Result : DatosMikrotikOriginalActual;

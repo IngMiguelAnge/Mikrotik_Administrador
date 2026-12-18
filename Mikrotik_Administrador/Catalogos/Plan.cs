@@ -134,7 +134,8 @@ namespace Mikrotik_Administrador
             string Velocidad = Convert.ToString(NUDSubida.Value) + cbSubida.SelectedItem +
                 "/" + Convert.ToString(NUDDescarga.Value) + CBDescarga.SelectedItem;
             var existPlan = obj.GetPlanesbyName(txtNombre.Text.Trim(), IsAntena, false).Result.ToList();
-            var datosPlan = existPlan.Where(x => x.Nombre == txtNombre.Text.Trim()).FirstOrDefault();
+            var datosPlan = existPlan.Where(x => x.Nombre == txtNombre.Text.Trim()
+            && x.Mikrotik == (string)CBMikrotik.Text).FirstOrDefault();
             if (datosPlan != null && datosPlan.Id != Id)
             {
                 MessageBox.Show("El nombre de este plan ya se encuentra registrada previamente", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
